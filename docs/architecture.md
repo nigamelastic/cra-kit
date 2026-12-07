@@ -3,7 +3,10 @@
 This page describes the planned data flow in `SPEC.md` §4. It is a map of the
 intended tool, not a claim that every component exists yet.
 
-Open the interactive diagram: [cra-kit architecture](cra-kit-architecture.html)
+Interactive diagrams:
+
+- [System architecture](cra-kit-architecture.html) — inputs, modules, and generated files.
+- [Applicability outcomes](cra-kit-branching.html) — the three possible results.
 
 ## The short version
 

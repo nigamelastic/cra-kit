@@ -1,0 +1,105 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "cra-kit — applicability outcomes",
+    "subtitle": "Three possible answers, never a compliance verdict",
+    "output": ".archify/workflow-cra-kit-branching-20261207-150523/cra-kit-branching.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/local/cra-kit.git",
+      "revision": "66f90d38fe2af2b1a10416d313ffa567295394b2",
+      "link_mode": "local-only"
+    }
+  },
+  "lanes": [
+    { "id": "input", "label": "Your input" },
+    { "id": "engine", "label": "Questionnaire" },
+    { "id": "result", "label": "Outcome" }
+  ],
+  "phases": [
+    { "id": "ask", "label": "A few questions", "fromCol": 0, "toCol": 0 },
+    { "id": "decide", "label": "Apply SPEC §5 rules", "fromCol": 1, "toCol": 1, "variant": "emphasis" },
+    { "id": "report", "label": "Sourced result", "fromCol": 2, "toCol": 2 }
+  ],
+  "mainPath": ["user", "evaluate", "in_scope"],
+  "nodes": [
+    {
+      "id": "user",
+      "lane": "input",
+      "col": 0,
+      "type": "external",
+      "label": "Your answers",
+      "sublabel": "answers.yaml or prompts",
+      "width": 140,
+      "sources": [{"path": "SPEC.md", "line": 36, "end_line": 39, "label": "input surface"}]
+    },
+    {
+      "id": "evaluate",
+      "lane": "engine",
+      "col": 1,
+      "type": "backend",
+      "label": "evaluate(answers)",
+      "sublabel": "role + scope + reasons + sources",
+      "width": 170,
+      "sources": [{"path": "SPEC.md", "line": 67, "end_line": 72, "label": "branching rules"}, {"path": "SPEC.md", "line": 39, "end_line": 39, "label": "result shape"}]
+    },
+    {
+      "id": "in_scope",
+      "lane": "result",
+      "col": 2,
+      "type": "database",
+      "label": "Likely in scope",
+      "sublabel": "with cited obligations",
+      "width": 150,
+      "sources": [{"path": "SPEC.md", "line": 20, "end_line": 20, "label": "scope output"}]
+    },
+    {
+      "id": "out_scope",
+      "lane": "result",
+      "col": 2,
+      "type": "database",
+      "label": "Likely out of scope",
+      "sublabel": "with a verify note",
+      "width": 170,
+      "yOffset": -100,
+      "sources": [{"path": "SPEC.md", "line": 20, "end_line": 20, "label": "scope output"}]
+    },
+    {
+      "id": "needs_info",
+      "lane": "result",
+      "col": 2,
+      "type": "security",
+      "label": "Needs info",
+      "sublabel": "unknown or no EU market",
+      "width": 150,
+      "yOffset": 100,
+      "sources": [{"path": "SPEC.md", "line": 68, "end_line": 68, "label": "no placement"}, {"path": "SPEC.md", "line": 72, "end_line": 72, "label": "unknown answers"}]
+    }
+  ],
+  "edges": [
+    { "id": "answers-in", "from": "user", "to": "evaluate", "label": "answers", "variant": "emphasis" },
+    { "id": "to-in-scope", "from": "evaluate", "to": "in_scope", "label": "enough evidence", "variant": "emphasis" },
+    { "id": "to-out-scope", "from": "evaluate", "to": "out_scope", "label": "clear rule", "role": "branch" },
+    { "id": "to-needs-info", "from": "evaluate", "to": "needs_info", "label": "unclear answer", "variant": "security", "role": "error" }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "No verdict language",
+      "items": [
+        "The tool never says you are compliant or certified",
+        "Non-commercial answers show conditions; they never declare an exemption"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Every outcome is sourced",
+      "items": [
+        "Results carry at least one reason and one official source key",
+        "Any date is flagged: verify current status in the official text"
+      ]
+    }
+  ]
+}

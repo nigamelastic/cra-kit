@@ -21,7 +21,7 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 
 ---
 
-## T-02 — Questionnaire and branching `[in progress]`
+## T-02 — Questionnaire and branching `[review]`
 
 **Steps**
 1. `models.py`: `Answers`, `ApplicabilityResult` with `scope` enum (`likely_in_scope`, `likely_out_of_scope`, `needs_more_information`), `role`, `reasons[]`, `sources[]`.
