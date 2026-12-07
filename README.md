@@ -33,6 +33,36 @@ In 2026, a majority of small organizations still don't know whether the CRA appl
 
 ---
 
+## Quickstart
+
+Imagine **Northwind Sensors**, a fictional team that builds a temperature logger with software. They develop it themselves and sell it under their own name in the EU. Their invented `answers.yaml` looks like this:
+
+```yaml
+has_digital_elements: true
+placed_on_eu_market: true
+develops_or_has_developed: true
+own_branding: false
+substantial_modification: false
+non_commercial: false
+```
+
+Run the four local commands:
+
+```bash
+cra-kit assess --answers answers.yaml
+cra-kit generate --answers answers.yaml --out ./compliance/
+cra-kit status ./compliance/
+cra-kit sources
+```
+
+Run `cra-kit assess` without `--answers` to answer six numbered questions instead. Type `y`, `n`, or press Enter when you do not know. The result is **scope guidance** — "likely in scope", "likely out of scope" or "needs more information" — not a legal verdict.
+
+`generate` writes a checklist, a machine-readable `status.json`, a source list and three process templates into `./compliance/`. Edit `status.json` as you work; `status` then shows your progress. `sources` lists the official links this kit uses. Everything stays on your machine.
+
+This is guidance, not legal advice. Verify with official sources and, if needed, a qualified professional.
+
+---
+
 ## Intended users
 
 | User | Use case |
