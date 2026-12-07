@@ -1,0 +1,67 @@
+# This is guidance, not legal advice. Verify with official sources and, if needed, a qualified professional.
+# Official source: https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng
+# Verify current status in the official text. No item states a legal deadline.
+- id: dist-verify-conformity-01
+  role: distributor
+  title: "Comprueba la información exigida del producto"
+  plain: "Busca la marca CE y una declaración UE de conformidad. La declaración es un escrito breve en el que el fabricante afirma haber seguido las reglas. La marca CE indica que el producto sigue las reglas de la UE."
+  action: "Pide esos documentos al fabricante antes de ofrecer el producto."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - distributor duties, checking required information; verify current status in the official text"
+  applies_when:
+    role: [distributor]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: high
+
+- id: dist-keep-product-safe-01
+  role: distributor
+  title: "No suministres un producto con un problema conocido"
+  plain: "No suministres un producto que sepas que tiene un problema de seguridad. El texto oficial enumera tus obligaciones."
+  action: "Anota el problema e informa al fabricante antes de suministrar más unidades."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - distributor duties, product safety and action on problems; verify current status in the official text"
+  applies_when:
+    role: [distributor]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: high
+
+- id: dist-user-information-01
+  role: distributor
+  title: "Comprueba la información para usuarios"
+  plain: "Comprueba que los usuarios reciben del fabricante las instrucciones de seguridad y la información sobre correcciones."
+  action: "Compara el paquete con la lista del fabricante y anota lo que falta."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - distributor duties, information supplied with the product; verify current status in the official text"
+  applies_when:
+    role: [distributor]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: medium
+
+- id: dist-cooperate-01
+  role: distributor
+  title: "Coopera en las comprobaciones"
+  plain: "Ayuda al fabricante y a las autoridades cuando comprueban un producto que suministraste."
+  action: "Guarda los datos de tu proveedor y los registros de entrega en un mismo lugar."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - distributor duties, cooperation with authorities; verify current status in the official text"
+  applies_when:
+    role: [distributor]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: medium
+
+- id: dist-traceability-01
+  role: distributor
+  title: "Conserva los datos de trazabilidad"
+  plain: "Comprueba que el producto indica el nombre del fabricante y, cuando corresponda, del importador."
+  action: "Anota el nombre y la dirección que figuran en el producto o en su embalaje."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - distributor duties, identification of economic operators; verify current status in the official text"
+  applies_when:
+    role: [distributor]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: medium
