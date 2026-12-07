@@ -11,7 +11,7 @@ human sign-off. Content still needs the review recorded in
 | `ruff check src tests` | pass |
 | `ruff format --check src tests` | pass |
 | `mypy --strict src` | pass |
-| `pytest -q` (no network; socket guard active) | pass |
+| `pytest -q` (no network; socket guard active) | pass — 403 tests |
 | Branch coverage on `questionnaire.py` | 100% (required ≥90%) |
 | Branch coverage on `generators.py` | 100% |
 | `cra-kit --help` / `python -m cra_kit.cli --help` | four commands load |
@@ -51,6 +51,9 @@ human sign-off. Content still needs the review recorded in
 4. Add a maintainer security contact to `SECURITY.md` before publication.
 5. Decide whether to wire a `--language` option into the CLI. Translations are
    currently reviewed content files; generated folders are English only.
+
+All three translations (ES/FR/DE) are merged into `integration/wip` with item
+IDs and source URLs identical to English. Their review files remain unsigned.
 
 Nothing in this project tells a user they are compliant. Verify all official
 sources and, if needed, a qualified professional.

@@ -159,7 +159,7 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 
 ---
 
-## T-10 — Docs and pilot `[planned]`
+## T-10 — Docs and pilot `[review]`
 
 **Steps**
 1. `docs/limitations.md`: what the tool cannot do, why it is not legal advice, why dates need verification.
