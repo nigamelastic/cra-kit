@@ -142,7 +142,7 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 
 ---
 
-## T-09 — Translation (claim one language per card) `[planned]`
+## T-09 — Translation (claim one language per card) `[review]`
 
 **Steps**
 1. Translate `content/obligations/*.yaml` `plain`, `action`, `title` fields and templates into the target language.
