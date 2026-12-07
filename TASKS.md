@@ -55,7 +55,7 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 
 ---
 
-## T-04 — Map obligations for four roles `[planned]`
+## T-04 — Map obligations for four roles `[review]`
 
 **Steps**
 1. Create `content/obligations/manufacturer.yaml`, `distributor.yaml`, `importer.yaml`, `non_commercial.yaml`.
