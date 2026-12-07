@@ -1,0 +1,67 @@
+# This is guidance, not legal advice. Verify with official sources and, if needed, a qualified professional.
+# Official source: https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng
+# Verify current status in the official text. No item states a legal deadline.
+- id: imp-verify-manufacturer-01
+  role: importer
+  title: "Comprueba quién fabricó el producto"
+  plain: "Comprueba que el nombre y la dirección del fabricante figuran en el producto o en su embalaje."
+  action: "Anota los datos del fabricante y guarda los documentos que recibiste."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - importer duties, identification and traceability; verify current status in the official text"
+  applies_when:
+    role: [importer]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: high
+
+- id: imp-no-unsafe-placement-01
+  role: importer
+  title: "No introduzcas en el mercado un producto sin los documentos exigidos"
+  plain: "No introduzcas un producto en el mercado de la UE si faltan los documentos exigidos. Lee las reglas oficiales."
+  action: "Pide al fabricante los documentos que faltan antes de ofrecer el producto."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - importer duties, conditions for placing a product on the market; verify current status in the official text"
+  applies_when:
+    role: [importer]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: high
+
+- id: imp-own-branding-01
+  role: importer
+  title: "Comprueba la regla de marca propia"
+  plain: "Si pones tu nombre o marca comercial en el producto, el texto oficial te trata como al fabricante."
+  action: "Lee también los elementos correspondientes al fabricante y guarda la misma evidencia."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - importer duties, product under own name or trademark; verify current status in the official text"
+  applies_when:
+    role: [importer]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: high
+
+- id: imp-user-information-01
+  role: importer
+  title: "Comprueba las instrucciones que recibes"
+  plain: "Comprueba que el producto incluye instrucciones de seguridad en un idioma que los usuarios entiendan."
+  action: "Guarda una copia de las instrucciones con tus registros."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - importer duties, instructions and information for users; verify current status in the official text"
+  applies_when:
+    role: [importer]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: medium
+
+- id: imp-cooperate-01
+  role: importer
+  title: "Conserva registros para las comprobaciones"
+  plain: "Ayuda al fabricante y a las autoridades con las comprobaciones y con los problemas del producto."
+  action: "Ten listos los nombres de los proveedores, las fechas y los registros de entrega para mostrarlos."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - importer duties, traceability and cooperation; verify current status in the official text"
+  applies_when:
+    role: [importer]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: medium
