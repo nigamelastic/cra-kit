@@ -1,0 +1,300 @@
+"""End-to-end tests for the local-only command line interface."""
+
+from __future__ import annotations
+
+import json
+import socket
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+from typer.testing import CliRunner
+
+from cra_kit import cli
+from cra_kit.cli import app
+from cra_kit.constants import DISCLAIMER, check_language
+
+_TEMPLATES = ("vulnerability-process.md", "incident-report.md", "evidence-log.md")
+_GENERATED = ("checklist.md", "status.json", "sources.md") + _TEMPLATES
+_OFFICIAL_URLS = (
+    "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng",
+    "https://eur-lex.europa.eu/EN/legal-content/summary/"
+    "horizontal-cybersecurity-requirements-for-products-with-"
+    "digital-elements-cyber-resilience-act.html",
+)
+
+
+def _write_answers(path: Path, **overrides: object) -> Path:
+    """Write invented answers locally; no real entity or personal data."""
+    answers: dict[str, object] = {
+        "has_digital_elements": True,
+        "placed_on_eu_market": True,
+        "develops_or_has_developed": True,
+        "own_branding": False,
+        "substantial_modification": False,
+        "non_commercial": False,
+    }
+    answers.update(overrides)
+    path.write_text(yaml.safe_dump(answers, sort_keys=True), encoding="utf-8")
+    return path
+
+
+def _assert_clean(text: str) -> None:
+    assert check_language(text) == []
+
+
+def test_end_to_end_from_answers_to_status(tmp_path: Path) -> None:
+    runner = CliRunner()
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    out_dir = tmp_path / "compliance"
+
+    assessed = runner.invoke(app, ["assess", "--answers", str(answers_path)])
+    assert assessed.exit_code == 0, assessed.output
+    assert DISCLAIMER in assessed.output
+    assert "likely_in_scope" in assessed.output
+    assert "manufacturer" in assessed.output
+    assert "1/6." not in assessed.output  # file mode skips the prompts
+    for url in _OFFICIAL_URLS:
+        assert url in assessed.output
+    _assert_clean(assessed.output)
+
+    generated = runner.invoke(
+        app,
+        [
+            "generate",
+            "--answers",
+            str(answers_path),
+            "--out",
+            str(out_dir),
+        ],
+    )
+    assert generated.exit_code == 0, generated.output
+    assert DISCLAIMER in generated.output
+    _assert_clean(generated.output)
+    for name in _GENERATED:
+        assert (out_dir / name).is_file(), name
+    for name in _GENERATED:
+        if name.endswith(".md"):
+            text = (out_dir / name).read_text(encoding="utf-8")
+            assert DISCLAIMER in text, name
+            _assert_clean(text)
+    templates_root = Path(__file__).resolve().parents[1] / "templates"
+    for name in _TEMPLATES:
+        assert (out_dir / name).read_bytes() == (templates_root / name).read_bytes()
+
+    status_path = out_dir / "status.json"
+    status_data: dict[str, Any] = json.loads(status_path.read_text(encoding="utf-8"))
+    assert status_data["scope_result"] == "likely_in_scope"
+    assert status_data["role"] == "manufacturer"
+    assert len(status_data["items"]) >= 3
+    assert all(item["status"] == "todo" for item in status_data["items"])
+
+    status_data["items"][0]["status"] = "done"
+    status_data["items"][1]["status"] = "in_progress"
+    status_data["items"][2]["status"] = "needs_review"
+    status_path.write_text(json.dumps(status_data), encoding="utf-8")
+
+    shown = runner.invoke(app, ["status", str(out_dir)])
+    assert shown.exit_code == 0, shown.output
+    assert DISCLAIMER in shown.output
+    assert "- todo: 5" in shown.output
+    assert "- in_progress: 1" in shown.output
+    assert "- done: 1" in shown.output
+    assert "- needs_review: 1" in shown.output
+    assert status_data["items"][2]["id"] in shown.output
+    assert "Items needing review:" in shown.output
+    _assert_clean(shown.output)
+
+
+def test_sources_lists_official_urls() -> None:
+    result = CliRunner().invoke(app, ["sources"])
+    assert result.exit_code == 0, result.output
+    assert DISCLAIMER in result.output
+    for url in _OFFICIAL_URLS:
+        assert url in result.output
+    _assert_clean(result.output)
+
+
+def test_assess_interactive_accepts_yes_no_and_blank() -> None:
+    result = CliRunner().invoke(app, ["assess"], input="y\ny\ny\nn\nn\nn\n")
+    assert result.exit_code == 0, result.output
+    assert "1/6." in result.output
+    assert "6/6." in result.output
+    assert "likely_in_scope" in result.output
+    _assert_clean(result.output)
+
+
+def test_assess_interactive_blank_never_assumes() -> None:
+    result = CliRunner().invoke(app, ["assess"], input="y\ny\n\nn\nn\nn\n")
+    assert result.exit_code == 0, result.output
+    assert "needs_more_information" in result.output
+    _assert_clean(result.output)
+
+
+def test_assess_interactive_invalid_answer_exits_one() -> None:
+    result = CliRunner().invoke(app, ["assess"], input="maybe\ny\ny\nn\nn\nn\n")
+    assert result.exit_code == 1
+    assert "y, n" in result.output
+    _assert_clean(result.output)
+
+
+def test_assess_interactive_eof_exits_one() -> None:
+    result = CliRunner().invoke(app, ["assess"], input="")
+    assert result.exit_code == 1
+    _assert_clean(result.output)
+
+
+@pytest.mark.parametrize(
+    "document",
+    [
+        "has_digital_elements: maybe\n",
+        "has_digital_elements: true\nunknown_field: true\n",
+        "- not\n- a\n- mapping\n",
+        "has_digital_elements: [\n",
+    ],
+)
+def test_assess_invalid_answers_file_exits_one(tmp_path: Path, document: str) -> None:
+    path = tmp_path / "bad.yaml"
+    path.write_text(document, encoding="utf-8")
+    result = CliRunner().invoke(app, ["assess", "--answers", str(path)])
+    assert result.exit_code == 1
+    _assert_clean(result.output)
+
+
+def test_assess_missing_answers_file_exits_one(tmp_path: Path) -> None:
+    result = CliRunner().invoke(
+        app, ["assess", "--answers", str(tmp_path / "absent.yaml")]
+    )
+    assert result.exit_code == 1
+    _assert_clean(result.output)
+
+
+def test_generate_missing_content_exits_two(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    monkeypatch.setattr(cli, "_resource_dir", lambda _name: tmp_path / "absent")
+    result = CliRunner().invoke(
+        app,
+        [
+            "generate",
+            "--answers",
+            str(answers_path),
+            "--out",
+            str(tmp_path / "out"),
+        ],
+    )
+    assert result.exit_code == 2
+    assert "missing" in result.output.lower()
+    assert not (tmp_path / "out").exists()
+    _assert_clean(result.output)
+
+
+def test_generate_missing_item_field_exits_two(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content = tmp_path / "content"
+    obligations = content / "obligations"
+    obligations.mkdir(parents=True)
+    broken_item = {
+        "id": "broken-01",
+        "title": "A title",
+        "plain": "Plain text.",
+        "action": "An action.",
+        "applies_when": {"role": ["manufacturer"], "scope": ["likely_in_scope"]},
+    }
+    (obligations / "broken.yaml").write_text(
+        yaml.safe_dump([broken_item]), encoding="utf-8"
+    )
+    templates = tmp_path / "empty-templates"
+    templates.mkdir()
+
+    def fake_resource_dir(name: str) -> Path:
+        return content if name == "content" else templates
+
+    monkeypatch.setattr(cli, "_resource_dir", fake_resource_dir)
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    result = CliRunner().invoke(
+        app,
+        [
+            "generate",
+            "--answers",
+            str(answers_path),
+            "--out",
+            str(tmp_path / "out"),
+        ],
+    )
+    assert result.exit_code == 2
+    assert "source_url" in result.output
+    _assert_clean(result.output)
+
+
+def test_generate_missing_template_exits_two(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real_resource_dir = cli._resource_dir
+    empty_templates = tmp_path / "empty-templates"
+    empty_templates.mkdir()
+
+    def fake_resource_dir(name: str) -> Path:
+        return empty_templates if name == "templates" else real_resource_dir(name)
+
+    monkeypatch.setattr(cli, "_resource_dir", fake_resource_dir)
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    result = CliRunner().invoke(
+        app,
+        [
+            "generate",
+            "--answers",
+            str(answers_path),
+            "--out",
+            str(tmp_path / "out"),
+        ],
+    )
+    assert result.exit_code == 2
+    assert "template is missing" in result.output
+    _assert_clean(result.output)
+
+
+def test_sources_missing_ledger_exits_two(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cli, "_resource_dir", lambda _name: tmp_path / "absent")
+    result = CliRunner().invoke(app, ["sources"])
+    assert result.exit_code == 2
+    _assert_clean(result.output)
+
+
+@pytest.mark.parametrize(
+    "document",
+    ["{", "[]", '{"items": "not a list"}'],
+)
+def test_status_bad_file_exits_two(tmp_path: Path, document: str) -> None:
+    (tmp_path / "status.json").write_text(document, encoding="utf-8")
+    result = CliRunner().invoke(app, ["status", str(tmp_path)])
+    assert result.exit_code == 2
+    _assert_clean(result.output)
+
+
+def test_status_missing_directory_exits_two(tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["status", str(tmp_path / "absent")])
+    assert result.exit_code == 2
+    _assert_clean(result.output)
+
+
+def test_network_attempt_exits_three(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+
+    def try_network(_path: Path) -> object:
+        with socket.socket() as connection:
+            connection.connect(("example.invalid", 443))
+        return {}
+
+    monkeypatch.setattr(cli, "_load_answers", try_network)
+    result = CliRunner().invoke(app, ["assess", "--answers", str(answers_path)])
+    assert result.exit_code == 3
+    assert "locally" in result.output
+    _assert_clean(result.output)
