@@ -1,0 +1,96 @@
+# JSON Schema (draft 2020-12) for one CRA obligation item.
+# Human-readable counterpart of items.schema.json; keep the two in sync.
+# This is guidance, not legal advice. Verify with official sources.
+
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://cra-kit.invalid/schemas/items.schema.json
+title: CRA obligation item
+description: One plain-language obligation item. Every item links to an official EU
+  source. This is guidance, not legal advice.
+type: object
+additionalProperties: false
+required:
+- id
+- title
+- plain
+- action
+- source_url
+- applies_when
+properties:
+  id:
+    type: string
+    minLength: 1
+    pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+    description: Stable identifier for the item, for example vuln-handling-01.
+  title:
+    type: string
+    minLength: 1
+    description: Short heading in plain language.
+  plain:
+    type: string
+    minLength: 1
+    description: Short, plain-language explanation of the obligation. Define jargon
+      inline.
+  action:
+    type: string
+    minLength: 1
+    description: One concrete step the reader can take.
+  source_url:
+    type: string
+    format: uri
+    pattern: ^https://([a-z0-9-]+\.)*europa\.eu(/|$)
+    description: HTTPS URL on an official EU host (EUR-Lex or another europa.eu subdomain).
+  role:
+    $ref: '#/$defs/role'
+    description: Primary role this item was written for. Optional; applies_when is
+      authoritative.
+  source_note:
+    type: string
+    description: 'Short note about the source, for example: official regulation text,
+      verify current version.'
+  verify_date:
+    type: boolean
+    description: Set to true when plain or action contains a date. Verify that date
+      in the official text.
+  priority:
+    type: string
+    minLength: 1
+    description: Optional ordering hint, for example high, medium or low. Not a legal
+      ranking.
+  applies_when:
+    type: object
+    additionalProperties: false
+    required:
+    - role
+    - scope
+    properties:
+      role:
+        type: array
+        items:
+          $ref: '#/$defs/role'
+        minItems: 1
+        uniqueItems: true
+        description: Roles for which this item is shown.
+      scope:
+        type: array
+        items:
+          $ref: '#/$defs/scope'
+        minItems: 1
+        uniqueItems: true
+        description: Applicability results for which this item is shown.
+$defs:
+  role:
+    type: string
+    enum:
+    - manufacturer
+    - distributor
+    - importer
+    - non_commercial
+    description: The four roles covered by the questionnaire.
+  scope:
+    type: string
+    enum:
+    - likely_in_scope
+    - likely_out_of_scope
+    - needs_more_information
+    description: Applicability outcomes. This tool never gives a compliance verdict.
