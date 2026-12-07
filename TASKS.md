@@ -72,7 +72,7 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 
 ---
 
-## T-05 — Checklist and status generators `[planned]`
+## T-05 — Checklist and status generators `[review]`
 
 **Steps**
 1. `generators.py`: `generate_checklist(result, items) -> str`, `generate_status(result, items) -> dict`.
