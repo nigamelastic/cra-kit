@@ -1,0 +1,68 @@
+# This is guidance, not legal advice. Verify with official sources and, if needed, a qualified professional.
+# Official source: https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng
+# We show conditions to verify. We never decide that a person is exempt.
+# Verify current status in the official text. No item states a legal deadline.
+- id: noncom-check-conditions-01
+  role: non_commercial
+  title: Check the non-commercial conditions
+  plain: "The CRA has an exception for some non-commercial work. It has conditions. We cannot decide for you."
+  action: "Open the official text and compare each condition with what you actually do."
+  source_url: "https://eur-lex.europa.eu/EN/legal-content/summary/horizontal-cybersecurity-requirements-for-products-with-digital-elements-cyber-resilience-act.html"
+  source_note: "Official EUR-Lex summary - plain-language overview of scope and non-commercial conditions; verify current status in the official text"
+  applies_when:
+    role: [non_commercial]
+    scope: [needs_more_information]
+  verify_date: false
+  priority: high
+
+- id: noncom-record-purpose-01
+  role: non_commercial
+  title: Write down your purpose
+  plain: "Write down why you make or share the product. This helps you check the conditions."
+  action: "Note whether the work is a hobby, research or part of a business."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - scope and non-commercial activity; verify current status in the official text"
+  applies_when:
+    role: [non_commercial]
+    scope: [needs_more_information]
+  verify_date: false
+  priority: high
+
+- id: noncom-market-activity-01
+  role: non_commercial
+  title: Check how you share the product
+  plain: "Selling or offering a product widely may change how the official conditions apply. Check the text."
+  action: "List where and how you share the product, then re-read the official conditions."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - scope, making a product available on the market; verify current status in the official text"
+  applies_when:
+    role: [non_commercial]
+    scope: [needs_more_information]
+  verify_date: false
+  priority: high
+
+- id: noncom-change-check-01
+  role: non_commercial
+  title: Check again if your activity changes
+  plain: "If your activity changes, the conditions may look different. Check them again."
+  action: "Answer the questionnaire again and re-read the official text."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - scope and non-commercial activity; verify current status in the official text"
+  applies_when:
+    role: [non_commercial]
+    scope: [needs_more_information]
+  verify_date: false
+  priority: medium
+
+- id: noncom-ask-review-01
+  role: non_commercial
+  title: Ask a qualified professional if unsure
+  plain: "If you are unsure, ask a qualified professional. This tool gives scope guidance only."
+  action: "Write down your questions and take your notes to a professional."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - scope and non-commercial conditions; verify current status in the official text"
+  applies_when:
+    role: [non_commercial]
+    scope: [needs_more_information]
+  verify_date: false
+  priority: medium
