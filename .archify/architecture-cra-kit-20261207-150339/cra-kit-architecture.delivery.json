@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "c73d1a5c-3735-4c69-81b3-9a183a9537dc",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/nigamelastic/Desktop/repos/opensource_contribution_research/new_opensource_tools/cra-kit/.archify/architecture-cra-kit-20261207-150339/candidate.json",
+  "output": "/home/nigamelastic/Desktop/repos/opensource_contribution_research/new_opensource_tools/cra-kit/.archify/architecture-cra-kit-20261207-150339/cra-kit-architecture.html",
+  "specification": {
+    "sha256": "6a88064f563d3d74be0091c98a4e5d157ac6d7bdf0c9a033ca51b1f0f43a144d",
+    "bytes": 4211
+  },
+  "artifact": {
+    "sha256": "939c5b3608eaa38b4a08a792e7668bf44a7e14d899e7808e1e6b6c359bb57d93",
+    "bytes": 819915
+  }
+}

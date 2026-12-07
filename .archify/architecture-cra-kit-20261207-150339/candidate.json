@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "cra-kit — local assessment and output pipeline",
+    "output": ".archify/architecture-cra-kit-20261207-150339/cra-kit-architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/local/cra-kit.git",
+      "revision": "59f100a69c2311b70231eaabee25cd770a2298a9",
+      "link_mode": "local-only"
+    }
+  },
+  "components": [
+    {
+      "id": "answers",
+      "type": "external",
+      "label": "User answers",
+      "sublabel": "answers.yaml or interactive CLI",
+      "pos": [40, 250],
+      "size": [140, 64],
+      "sources": [{"path": "SPEC.md", "line": 36, "end_line": 39, "label": "input surface"}]
+    },
+    {
+      "id": "official",
+      "type": "cloud",
+      "label": "Official EU text",
+      "sublabel": "EUR-Lex source URLs",
+      "pos": [40, 90],
+      "size": [150, 64],
+      "sources": [{"path": "SPEC.md", "line": 84, "label": "source_url field"}]
+    },
+    {
+      "id": "questionnaire",
+      "type": "backend",
+      "label": "questionnaire.py",
+      "sublabel": "evaluate(answers)",
+      "pos": [250, 250],
+      "size": [150, 64],
+      "sources": [{"path": "SPEC.md", "line": 39, "end_line": 39, "label": "branching engine"}, {"path": "SPEC.md", "line": 51, "end_line": 54, "label": "rules"}]
+    },
+    {
+      "id": "content",
+      "type": "database",
+      "label": "Obligation YAML",
+      "sublabel": "content/obligations/*.yaml",
+      "pos": [470, 110],
+      "size": [160, 64],
+      "sources": [{"path": "SPEC.md", "line": 41, "end_line": 41, "label": "content is data"}, {"path": "SPEC.md", "line": 76, "end_line": 93, "label": "item schema"}]
+    },
+    {
+      "id": "generators",
+      "type": "backend",
+      "label": "generators.py",
+      "sublabel": "filter + render",
+      "pos": [470, 250],
+      "size": [150, 64],
+      "sources": [{"path": "SPEC.md", "line": 43, "end_line": 43, "label": "generator"}, {"path": "SPEC.md", "line": 54, "end_line": 54, "label": "no invented content"}]
+    },
+    {
+      "id": "outputs",
+      "type": "database",
+      "label": "compliance/",
+      "sublabel": "checklist · templates · status.json",
+      "pos": [700, 250],
+      "size": [180, 80],
+      "sources": [{"path": "SPEC.md", "line": 43, "end_line": 48, "label": "generated files"}]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Local machine — no network calls",
+      "wraps": ["questionnaire", "content", "generators", "outputs"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "answers-to-questionnaire",
+      "from": "answers",
+      "to": "questionnaire",
+      "label": "answers / prompts",
+      "variant": "emphasis"
+    },
+    {
+      "id": "official-to-questionnaire",
+      "from": "official",
+      "to": "questionnaire",
+      "label": "cited source keys",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "official-to-content",
+      "from": "official",
+      "to": "content",
+      "label": "source_url",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "questionnaire-to-generators",
+      "from": "questionnaire",
+      "to": "generators",
+      "label": "scope + role",
+      "variant": "emphasis"
+    },
+    {
+      "id": "content-to-generators",
+      "from": "content",
+      "to": "generators",
+      "label": "items by applies_when",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "generators-to-outputs",
+      "from": "generators",
+      "to": "outputs",
+      "label": "render + write",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Hard rules",
+      "items": [
+        "Disclaimer at the top of every generated document",
+        "Only scope guidance: likely in / out / needs more information",
+        "No legal advice, no certification, no verdict language"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Honesty about dates",
+      "items": [
+        "Every obligation links to an official EUR-Lex URL",
+        "Any date is flagged: verify current status in the official text"
+      ]
+    }
+  ]
+}

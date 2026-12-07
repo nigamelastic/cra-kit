@@ -4,7 +4,7 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 
 ---
 
-## T-01 — Bootstrap, CI, disclaimer test `[planned]`
+## T-01 — Bootstrap, CI, disclaimer test `[review]`
 
 **Steps**
 1. `pyproject.toml`: Python ≥3.12, typer, pydantic v2, PyYAML; dev extras pytest, ruff, mypy.
@@ -21,7 +21,7 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 
 ---
 
-## T-02 — Questionnaire and branching `[planned]`
+## T-02 — Questionnaire and branching `[in progress]`
 
 **Steps**
 1. `models.py`: `Answers`, `ApplicabilityResult` with `scope` enum (`likely_in_scope`, `likely_out_of_scope`, `needs_more_information`), `role`, `reasons[]`, `sources[]`.
@@ -38,7 +38,7 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 
 ---
 
-## T-03 — Content schema and source ledger `[planned]`
+## T-03 — Content schema and source ledger `[in progress]`
 
 **Steps**
 1. `content/schema.yaml`: JSON Schema for obligation items per SPEC §6.
@@ -90,7 +90,7 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 
 ---
 
-## T-06 — Process templates `[planned]`
+## T-06 — Process templates `[review]`
 
 **Steps**
 1. `templates/vulnerability-process.md`: who receives reports, how to assess, fix, document, and keep evidence — plain language, blanks for the user to fill.
