@@ -95,7 +95,7 @@
 - id: mfr-declaration-ce-01
   role: manufacturer
   title: Prepare the declaration and CE marking
-  plain: "Write an EU declaration of conformity (a short statement that you followed the rules). Add CE marking."
+  plain: "Write an EU declaration of conformity (a short statement that you followed the rules). Add CE marking (the mark on a product that shows it follows EU rules)."
   action: "Keep a signed copy with your evidence and check the mark on the product."
   source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
   source_note: "Official regulation text - manufacturer duties, declaration of conformity and CE marking; verify current status in the official text"

@@ -4,7 +4,7 @@
 - id: dist-verify-conformity-01
   role: distributor
   title: Check the required product information
-  plain: "Check for a CE mark and an EU declaration of conformity (a short statement that the maker followed the rules)."
+  plain: "Check for a CE mark and an EU declaration of conformity. The declaration is a short statement that the maker followed the rules. The CE mark shows the product follows EU rules."
   action: "Ask the maker for these papers before you offer the product."
   source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
   source_note: "Official regulation text - distributor duties, checking required information; verify current status in the official text"
