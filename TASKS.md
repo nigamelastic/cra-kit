@@ -1,0 +1,175 @@
+# TASKS.md — cra-kit
+
+Claim one card. **No legal advice, no verdict language, every obligation sourced.** Status: `[planned]` → `[in progress]` → `[review]` → `[done]`.
+
+---
+
+## T-01 — Bootstrap, CI, disclaimer test `[planned]`
+
+**Steps**
+1. `pyproject.toml`: Python ≥3.12, typer, pydantic v2, PyYAML; dev extras pytest, ruff, mypy.
+2. CI: ruff, format check, mypy, pytest (with branch coverage), socket guard.
+3. `tests/conftest.py`: socket guard + `DISCLAIMER` constant imported from `src/cra_kit/constants.py`.
+4. `constants.py`: exact disclaimer text from AGENTS.md §5 and `BANNED_PHRASES` list from SPEC §8.
+5. `tests/test_language.py`: asserts every banned phrase is detected by the checker function and that the disclaimer contains "not legal advice".
+
+**Acceptance criteria**
+- Clean install and all checks pass.
+- Banned-language checker demonstrated on a sample string.
+
+**Files:** as listed. **Estimate:** 2 h. **Depends on:** none.
+
+---
+
+## T-02 — Questionnaire and branching `[planned]`
+
+**Steps**
+1. `models.py`: `Answers`, `ApplicabilityResult` with `scope` enum (`likely_in_scope`, `likely_out_of_scope`, `needs_more_information`), `role`, `reasons[]`, `sources[]`.
+2. `questionnaire.py`: `evaluate(answers)` implementing SPEC §5 rules exactly.
+3. Default to `needs_more_information` on unknown/missing answers.
+4. Tests covering all four roles and every branch, including own-branding, substantial modification, non-commercial, and no-EU-market.
+
+**Acceptance criteria**
+- Branch coverage ≥90% on `questionnaire.py`.
+- No branch returns "compliant".
+- Every result includes at least one reason and one source key.
+
+**Files:** `models.py`, `questionnaire.py`, tests. **Estimate:** 4 h. **Depends on:** T-01.
+
+---
+
+## T-03 — Content schema and source ledger `[planned]`
+
+**Steps**
+1. `content/schema.yaml`: JSON Schema for obligation items per SPEC §6.
+2. `content/sources.md`: table of official sources used (EUR-Lex regulation, official EU guidance) with URLs and access dates. Each entry: title, URL, what it supports, date checked.
+3. `content/items.schema.json`: machine-readable schema derived from the above.
+4. `tests/test_content_schema.py`: valid item passes; item missing `source_url` fails; item with relative/non-official URL fails.
+
+**Acceptance criteria**
+- Every source URL is an official EU or EUR-Lex domain (test checks host allowlist).
+- Schema rejects incomplete items.
+- No blog or news URL in `sources.md`.
+
+**Files:** `content/`. **Estimate:** 2 h. **Depends on:** T-01.
+
+---
+
+## T-04 — Map obligations for four roles `[planned]`
+
+**Steps**
+1. Create `content/obligations/manufacturer.yaml`, `distributor.yaml`, `importer.yaml`, `non_commercial.yaml`.
+2. Each item follows SPEC §6 with `plain` written in short sentences and an `action` that is concrete.
+3. Cite official text for every item. Mark items containing dates with `verify_date: true`.
+4. Add `docs/content-review.md` with a human review sign-off template (leave unsigned until reviewed).
+
+**Acceptance criteria**
+- 100% of items have official `source_url` and pass schema.
+- Every item has `plain` and `action`.
+- No legal-advice phrasing; no "exempt" verdict for non-commercial — show conditions instead.
+
+**Files:** `content/obligations/`, `docs/`. **Estimate:** 5–8 h. **Depends on:** T-03. **Human review required before merge.**
+
+---
+
+## T-05 — Checklist and status generators `[planned]`
+
+**Steps**
+1. `generators.py`: `generate_checklist(result, items) -> str`, `generate_status(result, items) -> dict`.
+2. Filter items with `applies_when` against role and scope.
+3. Prepend disclaimer to every Markdown file.
+4. `status.json` uses SPEC §7 schema with `schema_version: 1`.
+5. Tests for filtering correctness, disclaimer presence, and banned phrases.
+
+**Acceptance criteria**
+- Out-of-scope items never appear in the generated checklist.
+- All generated text passes the banned-language checker.
+- `status.json` validates.
+
+**Files:** `generators.py`, tests. **Estimate:** 3 h. **Depends on:** T-02, T-04.
+
+---
+
+## T-06 — Process templates `[planned]`
+
+**Steps**
+1. `templates/vulnerability-process.md`: who receives reports, how to assess, fix, document, and keep evidence — plain language, blanks for the user to fill.
+2. `templates/incident-report.md`: structured fields, no legal conclusions, reminder to verify official requirements.
+3. `templates/evidence-log.md`: table template for linking evidence to checklist IDs.
+4. Tests assert every template starts with the disclaimer and contains no banned phrases.
+
+**Acceptance criteria**
+- Templates have fill-in blanks, not invented facts.
+- Disclaimer present at top of each.
+- No automatic submission mechanism anywhere.
+
+**Files:** `templates/`, tests. **Estimate:** 2 h. **Depends on:** T-01.
+
+---
+
+## T-07 — Plain-language review (EN) `[planned]`
+
+**Steps**
+1. Review all English content for sentences >25 words, jargon without definition, and legal boilerplate.
+2. Add `translations/en.md` glossary mapping legal terms to plain explanations.
+3. Add `examples/small-manufacturer.md` walking through a full fictional example.
+4. Record review in `docs/content-review.md`.
+
+**Acceptance criteria**
+- No unexplained jargon remains.
+- Example uses a fictional entity and no real company data.
+- Reviewer sign-off recorded.
+
+**Files:** content, translations, docs. **Estimate:** 3 h. **Depends on:** T-04, T-05. **Human review required.**
+
+---
+
+## T-08 — CLI and end-to-end test `[planned]`
+
+**Steps**
+1. `cli.py`: `assess`, `generate`, `status`, `sources` per SPEC §9.
+2. Interactive mode uses simple numbered prompts; non-interactive reads YAML.
+3. `sources` prints all official URLs from generated content.
+4. E2E test: answers → assess → generate → status shows progress after editing `status.json`.
+5. README quickstart with a fictional example.
+
+**Acceptance criteria**
+- E2E passes from clean checkout.
+- No verdict language in any CLI output.
+- Socket guard passes.
+
+**Files:** `cli.py`, tests, README. **Estimate:** 3 h. **Depends on:** T-02, T-05, T-06.
+
+---
+
+## T-09 — Translation (claim one language per card) `[planned]`
+
+**Steps**
+1. Translate `content/obligations/*.yaml` `plain`, `action`, `title` fields and templates into the target language.
+2. Keep `id`, `source_url`, `applies_when` unchanged.
+3. Translate the disclaimer; verify it still says "not legal advice" in that language.
+4. Add reviewer name/date in `translations/README.md`.
+
+**Acceptance criteria**
+- Item IDs and sources match English exactly.
+- Disclaimer present in translated output.
+- Human reviewer confirms legal meaning preserved.
+
+**Files:** `translations/<lang>/`. **Estimate:** 3–5 h per language. **Depends on:** T-07. **Human review required.**
+
+---
+
+## T-10 — Docs and pilot `[planned]`
+
+**Steps**
+1. `docs/limitations.md`: what the tool cannot do, why it is not legal advice, why dates need verification.
+2. `docs/pilot-notes.md`: record feedback from at least one small-organization tester.
+3. `SECURITY.md`: private disclosure path.
+4. Final review against AGENTS.md §5 and §6.
+
+**Acceptance criteria**
+- Every limitation has a plain explanation.
+- No accuracy or compliance claim in docs.
+- Safety checklist fully checked.
+
+**Files:** docs. **Estimate:** 2 h. **Depends on:** T-08.
