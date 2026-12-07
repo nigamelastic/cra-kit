@@ -1,0 +1,67 @@
+# This is guidance, not legal advice. Verify with official sources and, if needed, a qualified professional.
+# Official source: https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng
+# Verify current status in the official text. No item states a legal deadline.
+- id: dist-verify-conformity-01
+  role: distributor
+  title: "Prüfen Sie die erforderlichen Produktangaben"
+  plain: "Prüfen Sie, ob eine CE-Kennzeichnung und eine EU-Konformitätserklärung vorhanden sind. Die Erklärung ist eine kurze Aussage, dass der Hersteller die Regeln eingehalten hat. Die CE-Kennzeichnung zeigt, dass das Produkt den EU-Regeln entspricht."
+  action: "Bitten Sie den Hersteller um diese Unterlagen, bevor Sie das Produkt anbieten."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - distributor duties, checking required information; verify current status in the official text"
+  applies_when:
+    role: [distributor]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: high
+
+- id: dist-keep-product-safe-01
+  role: distributor
+  title: "Liefern Sie kein Produkt mit einem bekannten Problem aus"
+  plain: "Liefern Sie kein Produkt aus, von dem Sie wissen, dass es ein Sicherheitsproblem hat. Der offizielle Text nennt Ihre Pflichten."
+  action: "Schreiben Sie das Problem auf und informieren Sie den Hersteller, bevor Sie weitere Geräte liefern."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - distributor duties, product safety and action on problems; verify current status in the official text"
+  applies_when:
+    role: [distributor]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: high
+
+- id: dist-user-information-01
+  role: distributor
+  title: "Prüfen Sie die Nutzerinformationen"
+  plain: "Prüfen Sie, ob die Nutzer die Sicherheitsanleitungen und Informationen zu Korrekturen vom Hersteller erhalten."
+  action: "Vergleichen Sie die Verpackung mit der Liste des Herstellers und halten Sie fest, was fehlt."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - distributor duties, information supplied with the product; verify current status in the official text"
+  applies_when:
+    role: [distributor]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: medium
+
+- id: dist-cooperate-01
+  role: distributor
+  title: "Wirken Sie bei Prüfungen mit"
+  plain: "Unterstützen Sie den Hersteller und die Behörden, wenn sie ein von Ihnen geliefertes Produkt prüfen."
+  action: "Bewahren Sie die Angaben zum Lieferanten und die Liefernachweise an einem Ort auf."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - distributor duties, cooperation with authorities; verify current status in the official text"
+  applies_when:
+    role: [distributor]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: medium
+
+- id: dist-traceability-01
+  role: distributor
+  title: "Angaben zur Rückverfolgbarkeit aufbewahren"
+  plain: "Prüfen Sie, ob das Produkt den Hersteller und – falls zutreffend – den Importeur nennt."
+  action: "Halten Sie den Namen und die Adresse fest, die auf dem Produkt oder seiner Verpackung stehen."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - distributor duties, identification of economic operators; verify current status in the official text"
+  applies_when:
+    role: [distributor]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: medium

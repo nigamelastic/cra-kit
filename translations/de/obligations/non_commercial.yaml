@@ -1,0 +1,68 @@
+# This is guidance, not legal advice. Verify with official sources and, if needed, a qualified professional.
+# Official source: https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng
+# We show conditions to verify. We never decide that a person is exempt.
+# Verify current status in the official text. No item states a legal deadline.
+- id: noncom-check-conditions-01
+  role: non_commercial
+  title: "Prüfen Sie die Bedingungen für nichtkommerzielle Tätigkeiten"
+  plain: "Die CRA sieht für einige nichtkommerzielle Tätigkeiten eine Ausnahme vor. Diese hat Bedingungen. Wir können das nicht für Sie entscheiden."
+  action: "Öffnen Sie den offiziellen Text und vergleichen Sie jede Bedingung mit dem, was Sie tatsächlich tun."
+  source_url: "https://eur-lex.europa.eu/EN/legal-content/summary/horizontal-cybersecurity-requirements-for-products-with-digital-elements-cyber-resilience-act.html"
+  source_note: "Official EUR-Lex summary - plain-language overview of scope and non-commercial conditions; verify current status in the official text"
+  applies_when:
+    role: [non_commercial]
+    scope: [needs_more_information]
+  verify_date: false
+  priority: high
+
+- id: noncom-record-purpose-01
+  role: non_commercial
+  title: "Schreiben Sie Ihren Zweck auf"
+  plain: "Schreiben Sie auf, warum Sie das Produkt herstellen oder weitergeben. Das hilft Ihnen, die Bedingungen zu prüfen."
+  action: "Halten Sie fest, ob es sich um ein Hobby, Forschung oder einen Teil eines Unternehmens handelt."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - scope and non-commercial activity; verify current status in the official text"
+  applies_when:
+    role: [non_commercial]
+    scope: [needs_more_information]
+  verify_date: false
+  priority: high
+
+- id: noncom-market-activity-01
+  role: non_commercial
+  title: "Prüfen Sie, wie Sie das Produkt weitergeben"
+  plain: "Wenn Sie ein Produkt verkaufen oder vielen Menschen anbieten, können die offiziellen Bedingungen anders gelten. Prüfen Sie den Text."
+  action: "Listen Sie auf, wo und wie Sie das Produkt weitergeben, und lesen Sie die offiziellen Bedingungen erneut."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - scope, making a product available on the market; verify current status in the official text"
+  applies_when:
+    role: [non_commercial]
+    scope: [needs_more_information]
+  verify_date: false
+  priority: high
+
+- id: noncom-change-check-01
+  role: non_commercial
+  title: "Prüfen Sie erneut, wenn sich Ihre Tätigkeit ändert"
+  plain: "Wenn sich Ihre Tätigkeit ändert, können die Bedingungen anders aussehen. Prüfen Sie sie erneut."
+  action: "Beantworten Sie den Fragenkatalog erneut und lesen Sie den offiziellen Text noch einmal."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - scope and non-commercial activity; verify current status in the official text"
+  applies_when:
+    role: [non_commercial]
+    scope: [needs_more_information]
+  verify_date: false
+  priority: medium
+
+- id: noncom-ask-review-01
+  role: non_commercial
+  title: "Fragen Sie bei Unsicherheit eine qualifizierte Fachkraft"
+  plain: "Wenn Sie unsicher sind, fragen Sie eine qualifizierte Fachkraft. Dieses Tool gibt nur Hinweise zur Anwendbarkeit."
+  action: "Schreiben Sie Ihre Fragen auf und nehmen Sie Ihre Notizen mit zu einer Fachkraft."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - scope and non-commercial conditions; verify current status in the official text"
+  applies_when:
+    role: [non_commercial]
+    scope: [needs_more_information]
+  verify_date: false
+  priority: medium
