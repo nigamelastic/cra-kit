@@ -1,0 +1,106 @@
+# This is guidance, not legal advice. Verify with official sources and, if needed, a qualified professional.
+# Official source: https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng
+# Verify current status in the official text. No item states a legal deadline.
+- id: mfr-risk-assessment-01
+  role: manufacturer
+  title: "Bewerten Sie Sicherheitsrisiken, bevor Sie verkaufen"
+  plain: "Finden Sie die Sicherheitsrisiken in Ihrem Produkt. Ein Risiko ist etwas, das einem Angreifer erlauben könnte, Nutzer zu schädigen."
+  action: "Schreiben Sie eine kurze Risikoliste und bewahren Sie sie bei Ihren Projektnotizen auf."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - manufacturer duties, cybersecurity risk assessment; verify current status in the official text"
+  applies_when:
+    role: [manufacturer]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: high
+
+- id: mfr-tech-documentation-01
+  role: manufacturer
+  title: "Technische Dokumentation aufbewahren"
+  plain: "Bewahren Sie Unterlagen auf, die Ihr Produkt und Ihren Umgang mit Sicherheitsrisiken erklären."
+  action: "Legen Sie Ihre Entwurfsnotizen, die Risikoliste und die Testnotizen in einen Ordner."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - manufacturer duties, technical documentation; verify current status in the official text"
+  applies_when:
+    role: [manufacturer]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: high
+
+- id: vuln-handling-01
+  role: manufacturer
+  title: "Einen Prozess für den Umgang mit Schwachstellen haben"
+  plain: "Planen Sie, wie Sie Sicherheitsprobleme nach der Veröffentlichung erhalten, bewerten und beheben."
+  action: "Schreiben Sie auf, wer eine Meldung erhält, wie Sie sie einordnen und wie Sie sie beheben."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - manufacturer duties, vulnerability handling; verify current status in the official text"
+  applies_when:
+    role: [manufacturer]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: high
+
+- id: mfr-security-updates-01
+  role: manufacturer
+  title: "Geben Sie an, wie lange Sie Sicherheitsupdates bereitstellen"
+  plain: "Geben Sie an, wie lange Sie Sicherheitsupdates bereitstellen (der Supportzeitraum) und wie die Nutzer sie erhalten."
+  action: "Schreiben Sie den Supportzeitraum in Ihre Nutzerhinweise und veröffentlichen Sie jedes Update."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - manufacturer duties, security updates and support period; verify current status in the official text"
+  applies_when:
+    role: [manufacturer]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: high
+
+- id: mfr-conformity-assessment-01
+  role: manufacturer
+  title: "Prüfen Sie den Weg der Konformitätsbewertung"
+  plain: "Eine Konformitätsbewertung prüft Ihr Produkt anhand der grundlegenden Sicherheitsregeln der CRA. Prüfen Sie, welcher Weg gilt."
+  action: "Lesen Sie im offiziellen Text, welche Wege für die Bewertung vorgesehen sind, und halten Sie fest, welchen Sie verwenden."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - manufacturer duties, conformity assessment; verify current status in the official text"
+  applies_when:
+    role: [manufacturer]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: high
+
+- id: mfr-user-instructions-01
+  role: manufacturer
+  title: "Geben Sie Nutzern klare Anleitungen"
+  plain: "Geben Sie Nutzern klare Anleitungen für die sichere Nutzung und für den Erhalt von Sicherheitsupdates."
+  action: "Schreiben Sie eine kurze Anleitung 'Dieses Produkt sicher nutzen' und legen Sie sie dem Produkt bei."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - manufacturer duties, instructions and information for users; verify current status in the official text"
+  applies_when:
+    role: [manufacturer]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: medium
+
+- id: mfr-incident-reporting-01
+  role: manufacturer
+  title: "Kennen Sie die Regeln zur Meldung von Vorfällen"
+  plain: "Einige Sicherheitsvorfälle müssen gemeldet werden. Der offizielle Text legt die Bedingungen fest."
+  action: "Lesen Sie die offiziellen Melderegeln und notieren Sie, worauf Sie achten und wen Sie kontaktieren."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - manufacturer duties, reporting of security incidents; verify current status in the official text"
+  applies_when:
+    role: [manufacturer]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: high
+
+- id: mfr-declaration-ce-01
+  role: manufacturer
+  title: "Erklärung und CE-Kennzeichnung vorbereiten"
+  plain: "Erstellen Sie eine EU-Konformitätserklärung (eine kurze Erklärung, dass Sie die Regeln eingehalten haben). Bringen Sie die CE-Kennzeichnung an (das Zeichen auf einem Produkt, das zeigt, dass es den EU-Regeln entspricht)."
+  action: "Bewahren Sie eine unterzeichnete Kopie bei Ihren Nachweisen auf und prüfen Sie die Kennzeichnung auf dem Produkt."
+  source_url: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+  source_note: "Official regulation text - manufacturer duties, declaration of conformity and CE marking; verify current status in the official text"
+  applies_when:
+    role: [manufacturer]
+    scope: [likely_in_scope]
+  verify_date: false
+  priority: medium
