@@ -124,7 +124,7 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 
 ---
 
-## T-08 — CLI and end-to-end test `[planned]`
+## T-08 — CLI and end-to-end test `[review]`
 
 **Steps**
 1. `cli.py`: `assess`, `generate`, `status`, `sources` per SPEC §9.
