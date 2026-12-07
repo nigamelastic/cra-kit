@@ -107,7 +107,7 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 
 ---
 
-## T-07 — Plain-language review (EN) `[planned]`
+## T-07 — Plain-language review (EN) `[review]`
 
 **Steps**
 1. Review all English content for sentences >25 words, jargon without definition, and legal boilerplate.
