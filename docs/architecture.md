@@ -5,8 +5,8 @@ intended tool, not a claim that every component exists yet.
 
 Interactive diagrams:
 
-- [System architecture](cra-kit-architecture.html) — inputs, modules, and generated files.
-- [Applicability outcomes](cra-kit-branching.html) — the three possible results.
+- [System architecture](https://nigamelastic.github.io/cra-kit/cra-kit-architecture.html) — inputs, modules, and generated files.
+- [Applicability outcomes](https://nigamelastic.github.io/cra-kit/cra-kit-branching.html) — the three possible results.
 
 ## The short version
 
