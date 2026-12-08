@@ -2,40 +2,72 @@
 
 **Compliance in plain English, with a checklist you can actually finish.**
 
-`cra-kit` is a free local tool that asks a few questions, tells you whether the EU Cyber Resilience Act is likely to apply to you, and generates a plain-language checklist and templates you can work through.
+[![CI](https://github.com/nigamelastic/cra-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/nigamelastic/cra-kit/actions/workflows/ci.yml)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/)
+[![License: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue)](LICENSE)
+[![Content: CC-BY-4.0](https://img.shields.io/badge/content-CC--BY--4.0-lightgrey)](LICENSE-CONTENT)
+
+> **This is guidance, not legal advice.** Verify with official sources and, if
+> needed, a qualified professional. cra-kit never tells you that you are
+> compliant, certified, or exempt.
+
+`cra-kit` is a free, local tool for the EU **Cyber Resilience Act (CRA)**. It
+asks a few questions, tells you whether the rules are **likely** to apply to
+you, and generates a plain-language checklist, process templates and a
+machine-readable status file. Everything runs on your machine: no accounts, no
+telemetry, no uploads.
+
+It is an independent project. It is not affiliated with or endorsed by the
+European Union or any authority.
 
 ---
 
 ## Why this exists
 
-In 2026, a majority of small organizations still don't know whether the CRA applies to them. Small and medium enterprises are the most dependent on open source and the least equipped to handle compliance. What's missing is not policy analysis — it's operational toolkits and clear guidance.
+Many small organizations do not know whether the CRA applies to them. Small and
+medium enterprises are the most dependent on open source and the least equipped
+to handle compliance. What is missing is not more policy analysis. It is
+operational toolkits and clear guidance.
 
-`cra-kit` is that toolkit, in plain language, with every obligation linked to official text. (Sources: [content/sources.md](content/sources.md).)
-
----
+`cra-kit` is that toolkit, in plain language, with every obligation linked to
+official text. Sources are recorded in [content/sources.md](content/sources.md).
 
 ## What it does
 
-- Asks a short questionnaire: what do you make, who sells it, is it your brand, is it non-commercial, where is it sold?
-- Outputs **likely in scope / likely out of scope / needs more information** — never a legal verdict.
+- Asks a short questionnaire: what do you make, who sells it, is it your brand,
+  is it non-commercial, where is it sold?
+- Outputs **likely in scope / likely out of scope / needs more information**,
+  never a legal verdict.
 - Generates a checklist of obligations relevant to your role.
 - Generates vulnerability-handling and incident-report templates.
 - Writes a machine-readable `status.json` so progress is visible.
 - Links every obligation to an official EU source.
-- Starts in English; translations are additive and reviewed by humans.
+- Starts in English; ES, FR and DE translations are included and need human
+  review.
 
-## What it deliberately does NOT do
+## What it deliberately does not do
 
 - No legal advice, no certification, no "you are compliant" statement.
 - No automatic submission to authorities.
-- No collection of your business data — everything runs locally.
+- No collection of your business data. Everything runs locally.
 - No offensive security tooling.
+
+See [docs/limitations.md](docs/limitations.md) for the full list.
 
 ---
 
 ## Quickstart
 
-Imagine **Northwind Sensors**, a fictional team that builds a temperature logger with software. They develop it themselves and sell it under their own name in the EU. Their invented `answers.yaml` looks like this:
+Install from the repository:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+```
+
+Imagine **Northwind Sensors**, a fictional team that builds a temperature logger
+with software. They develop it themselves and sell it under their own name in
+the EU. Their invented `answers.yaml` looks like this:
 
 ```yaml
 has_digital_elements: true
@@ -55,60 +87,113 @@ cra-kit status ./compliance/
 cra-kit sources
 ```
 
-Run `cra-kit assess` without `--answers` to answer six numbered questions instead. Type `y`, `n`, or press Enter when you do not know. The result is **scope guidance** — "likely in scope", "likely out of scope" or "needs more information" — not a legal verdict.
+Run `cra-kit assess` without `--answers` to answer six numbered questions
+instead. Type `y`, `n`, or press Enter when you do not know.
 
-`generate` writes a checklist, a machine-readable `status.json`, a source list and three process templates into `./compliance/`. Edit `status.json` as you work; `status` then shows your progress. `sources` lists the official links this kit uses. Everything stays on your machine.
-
-This is guidance, not legal advice. Verify with official sources and, if needed, a qualified professional.
-
----
-
-## Intended users
-
-| User | Use case |
-|---|---|
-| Small manufacturer | Figure out which obligations matter and make an evidence folder |
-| OSS maintainer | Understand whether their project is in scope and what to prepare |
-| Non-commercial developer | Check whether an exemption might apply — with sourced text |
-| Consultant / helper | Use the generated checklist as a starting point with a client |
-
----
+`generate` writes a checklist, `status.json`, a source list and three process
+templates into `./compliance/`. Edit `status.json` as you work; `status` then
+shows your progress. `sources` lists the official links this kit uses.
 
 ## CLI
 
-```bash
-cra-kit assess                          # interactive questionnaire
-cra-kit assess --answers answers.yaml  # non-interactive
-cra-kit generate --answers answers.yaml --out ./compliance/
-cra-kit status ./compliance/            # show checklist progress
-cra-kit sources                         # list all official links used
+| Command | What it does |
+|---|---|
+| `cra-kit assess [--answers FILE]` | Ask (or read) the six questions and print scope guidance. |
+| `cra-kit generate --answers FILE --out DIR` | Write the checklist, status file, sources and templates. |
+| `cra-kit status DIR` | Count item statuses and list items needing review. |
+| `cra-kit sources` | Print every official URL used by the kit. |
+
+Exit codes: `0` success, `1` invalid answers, `2` missing local content,
+`3` an attempted network call (blocked).
+
+---
+
+## How it decides
+
+The questionnaire returns one of exactly three outcomes. Unknown answers
+default to **needs more information**, and non-commercial answers show the
+conditions to verify instead of declaring an exemption.
+
+![Applicability outcomes](docs/cra-kit-branching.svg)
+
+Open the interactive version: [applicability outcomes](docs/cra-kit-branching.html).
+
+Open the interactive version: [applicability outcomes](docs/cra-kit-branching.html).
+
+## Architecture
+
+```
+answers.yaml / interactive CLI
+        │
+   [questionnaire.py] → ApplicabilityResult(scope, role, reasons[], sources[])
+        │
+   [content/obligations/*.yaml]  filtered by applies_when
+        │
+   [generators.py] → compliance/
+                      ├── checklist.md
+                      ├── vulnerability-process.md
+                      ├── incident-report.md
+                      ├── status.json
+                      └── sources.md
+```
+
+![System architecture](docs/cra-kit-architecture.svg)
+
+Open the interactive diagram: [system architecture](docs/cra-kit-architecture.html).
+More detail is in [docs/architecture.md](docs/architecture.md).
+
+## Project structure
+
+```
+src/cra_kit/        Python package: models, questionnaire, generators, CLI
+content/            Obligation YAML, JSON schema and the official source ledger
+templates/          Vulnerability process, incident report, evidence log
+translations/       English glossary plus ES/FR/DE translations
+tests/              Branching, schema, template, generator, CLI and language tests
+docs/               Architecture, limitations, review and audit documents
 ```
 
 ---
 
-## Project status
+## Roadmap
 
-**Status: all ten task cards implemented and in `[review]`.** Code, English
-content, templates, CLI, and ES/FR/DE translations exist and the test suite
-passes. Content and translations still need human sign-off before they are
-treated as final.
+| Milestone | Scope | Status |
+|---|---|---|
+| M0 Foundation | Package, CI, disclaimer test, questionnaire, content schema | implemented |
+| M1 Obligations | Four-role obligation content with official sources | awaiting human review |
+| M2 Generators | Checklist, `status.json`, process templates | implemented |
+| M3 Plain language | English review, glossary, worked example | awaiting human review |
+| M4 CLI and pilot | Full CLI, end-to-end test, docs, pilot | CLI done; pilot pending |
+| M5 Translations | ES, FR, DE with identical IDs and sources | awaiting human review |
 
-- [Task list and status](TASKS.md)
-- [Final review checklist](docs/final-review.md)
-- [Security audit](docs/security-audit.md)
-- [Limitations](docs/limitations.md)
-- [Architecture notes and diagrams](docs/architecture.md)
+Full detail: [ROADMAP.md](ROADMAP.md) and [TASKS.md](TASKS.md).
 
----
+## Development
 
-## How to contribute
+```bash
+.venv/bin/ruff check src tests
+.venv/bin/ruff format --check src tests
+.venv/bin/mypy --strict src
+PYTHONPATH=src .venv/bin/pytest
+```
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and `AGENTS.md` first. Content contributions need an official source link **and** a human reviewer. Code contributions must never produce a compliance verdict. Everyone participating agrees to the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately as described in [SECURITY.md](SECURITY.md).
+The test suite blocks network access and checks branch coverage of the
+questionnaire and generators.
 
-**Disclaimer:** This project provides guidance, not legal advice. Always verify against official sources and consult a qualified professional for your specific situation.
+## Security
 
----
+cra-kit has no server, no accounts and no network calls. Please report security
+issues privately as described in [SECURITY.md](SECURITY.md). The latest audit is
+in [docs/security-audit.md](docs/security-audit.md).
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). Content
+contributions need an official source link **and** a human reviewer. Everyone
+participating agrees to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-Code: [Apache-2.0](LICENSE). Content: [CC-BY-4.0](LICENSE-CONTENT). Translations must preserve legal meaning and cite the same sources as the English original.
+Code: [Apache-2.0](LICENSE). Content: [CC-BY-4.0](LICENSE-CONTENT) with
+attribution. Translations must preserve legal meaning and cite the same sources
+as the English original.
