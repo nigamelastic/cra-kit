@@ -298,3 +298,75 @@ def test_network_attempt_exits_three(
     assert result.exit_code == 3
     assert "locally" in result.output
     _assert_clean(result.output)
+
+
+def _first_title(language: str, role: str) -> str:
+    root = Path(__file__).resolve().parents[1]
+    path = root / "translations" / language / "obligations" / f"{role}.yaml"
+    items = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return str(items[0]["title"])
+
+
+def test_generate_spanish_uses_translated_content(tmp_path: Path) -> None:
+    runner = CliRunner()
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    out_dir = tmp_path / "es"
+
+    result = runner.invoke(
+        app,
+        [
+            "generate",
+            "--answers",
+            str(answers_path),
+            "--out",
+            str(out_dir),
+            "--language",
+            "es",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert "Content language: es" in result.output
+    _assert_clean(result.output)
+    checklist = (out_dir / "checklist.md").read_text(encoding="utf-8")
+    assert _first_title("es", "manufacturer") in checklist
+    assert DISCLAIMER in checklist
+
+
+def test_generate_rejects_unknown_language(tmp_path: Path) -> None:
+    runner = CliRunner()
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    result = runner.invoke(
+        app,
+        [
+            "generate",
+            "--answers",
+            str(answers_path),
+            "--out",
+            str(tmp_path / "out"),
+            "--language",
+            "xx",
+        ],
+    )
+    assert result.exit_code == 1
+    assert "Unknown language" in result.output
+
+
+def test_generate_missing_translation_exits_2(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner = CliRunner()
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    monkeypatch.setattr(cli, "_resource_dir", lambda name: tmp_path / name)
+    result = runner.invoke(
+        app,
+        [
+            "generate",
+            "--answers",
+            str(answers_path),
+            "--out",
+            str(tmp_path / "out"),
+            "--language",
+            "fr",
+        ],
+    )
+    assert result.exit_code == 2

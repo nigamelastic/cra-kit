@@ -49,7 +49,7 @@ at runtime, or require `--content DIR` instead of an implicit fallback.
 
 **Recommendation:** pin both actions to full commit SHAs and let Dependabot
 update them.
-**Status:** least-privilege `permissions` added; SHA pinning recommended.
+**Status:** fixed — both actions are pinned to commit SHAs in `ci.yml`.
 
 ### 3. Low: dependencies have lower bounds only
 
@@ -57,7 +57,7 @@ update them.
 can pick up an untested future major version.
 
 **Recommendation:** add upper bounds or a lock file for CI.
-**Status:** open.
+**Status:** fixed — upper bounds added in `pyproject.toml`.
 
 ### 4. Informational: the network guard is a guardrail, not a sandbox
 

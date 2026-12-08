@@ -49,11 +49,12 @@ human sign-off. Content still needs the review recorded in
 3. Complete `docs/pilot-notes.md` with a real small-organization tester. No pilot
    has happened yet; the file is a blank template.
 4. Add a maintainer security contact to `SECURITY.md` before publication.
-5. Decide whether to wire a `--language` option into the CLI. Translations are
-   currently reviewed content files; generated folders are English only.
-6. Address the low-severity items in
+5. The `--language` option for `generate` is implemented (`en`, `es`, `fr`,
+   `de`). Questionnaire output remains English. Translations still need sign-off.
+6. Address the remaining low-severity items in
    [security-audit.md](security-audit.md): runtime schema validation for
-   content, SHA-pinned CI actions, and dependency upper bounds.
+   content and a real security contact. CI action pinning and dependency upper
+   bounds are done.
 
 All three translations (ES/FR/DE) are merged into `integration/wip` with item
 IDs and source URLs identical to English. Their review files remain unsigned.

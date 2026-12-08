@@ -24,11 +24,12 @@ English source of truth, the item IDs, or the official source URLs.
 - If a phrase cannot be translated without changing legal meaning, it is
   flagged rather than guessed.
 
-## Current limitation
+## Using a translation
 
-The CLI and generators currently render the English content only. Translated
-obligations and templates are reviewed content files; they are not yet selected
-by a `--language` option. Do not assume a generated folder is translated.
+`cra-kit generate --language es` (or `fr`, `de`) renders the checklist and
+templates from `translations/<lang>/` instead of the English content. The
+questionnaire output (`assess`) stays in English for now. Every translated
+folder still needs a signed human review before it is treated as final.
 
 ## English glossary
 

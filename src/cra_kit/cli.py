@@ -79,6 +79,7 @@ _STATUSES: tuple[str, ...] = (
     "needs_review",
 )
 _URL_PATTERN = re.compile(r"https://[^\s<>|)]+")
+_LANGUAGES: tuple[str, ...] = ("en", "es", "fr", "de")
 
 
 def _exit_invalid(message: str) -> NoReturn:
@@ -245,6 +246,17 @@ def assess(
         _print_result(result)
 
 
+def _content_paths(language: str) -> tuple[Path, Path]:
+    """Return the obligation and template folders for a language."""
+    if language == "en":
+        content_dir = _resource_dir("content")
+        return content_dir / "obligations", _resource_dir("templates")
+    language_dir = _require_dir(
+        _resource_dir("translations") / language, f"{language} translation"
+    )
+    return language_dir / "obligations", language_dir / "templates"
+
+
 @app.command()
 def generate(
     answers_file: Annotated[
@@ -258,16 +270,32 @@ def generate(
             help="Folder for the generated checklist, status file and templates.",
         ),
     ],
+    language: Annotated[
+        str,
+        typer.Option(
+            "--language",
+            help=(
+                "Content language for the checklist and templates: "
+                "en (default), es, fr or de. Questionnaire output stays English."
+            ),
+        ),
+    ] = "en",
 ) -> None:
     """Write a local checklist, status file, sources and process templates."""
     with _no_network():
+        if language not in _LANGUAGES:
+            _exit_invalid(
+                f"Unknown language: {language}. Choose one of: "
+                + ", ".join(_LANGUAGES)
+                + "."
+            )
         answers = _load_answers(answers_file)
         result = evaluate(answers)
 
-        content_dir = _resource_dir("content")
-        obligations_dir = _require_dir(content_dir / "obligations", "obligations")
+        obligations_dir, templates_dir = _content_paths(language)
+        obligations_dir = _require_dir(obligations_dir, "obligations")
         items = _load_obligations(obligations_dir)
-        templates_dir = _resource_dir("templates")
+        templates_dir = _require_dir(templates_dir, "templates")
 
         written = write_bundle(result, items, out_dir)
         _copy_templates(templates_dir, out_dir)
@@ -277,6 +305,7 @@ def generate(
         typer.echo("")
         typer.echo(f"Scope guidance (not a legal verdict): {result.scope.value}")
         typer.echo(f"Role used for filtering: {result.role.value}")
+        typer.echo(f"Content language: {language}")
         template_count = len(_TEMPLATE_NAMES)
         typer.echo(f"Wrote {matching} checklist items and {template_count} templates.")
         typer.echo(f"Files are in {out_dir}: " + ", ".join(p.name for p in written))
