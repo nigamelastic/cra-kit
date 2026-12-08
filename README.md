@@ -114,7 +114,7 @@ The questionnaire returns one of exactly three outcomes. Unknown answers
 default to **needs more information**, and non-commercial answers show the
 conditions to verify instead of declaring an exemption.
 
-![Applicability outcomes](docs/cra-kit-branching.svg)
+![Applicability outcomes](docs/cra-kit-branching-animated-light.svg)
 
 Open the interactive version: [applicability outcomes](docs/cra-kit-branching.html).
 
