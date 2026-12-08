@@ -1,0 +1,7 @@
+# Default owners for everything in the repo.
+# Replace or extend these teams before inviting outside contributors.
+* @nigamelastic
+
+/content/ @nigamelastic
+/translations/ @nigamelastic
+/.github/ @nigamelastic
