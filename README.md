@@ -116,7 +116,7 @@ conditions to verify instead of declaring an exemption.
 
 ![Applicability outcomes](docs/cra-kit-branching-animated-light.svg)
 
-Open the interactive version: [applicability outcomes](docs/cra-kit-branching.html).
+Open the interactive version: [applicability outcomes](https://nigamelastic.github.io/cra-kit/cra-kit-branching.html).
 
 ## Architecture
 
@@ -137,7 +137,7 @@ answers.yaml / interactive CLI
 
 ![System architecture](docs/cra-kit-architecture.svg)
 
-Open the interactive diagram: [system architecture](docs/cra-kit-architecture.html).
+Open the interactive diagram: [system architecture](https://nigamelastic.github.io/cra-kit/cra-kit-architecture.html).
 More detail is in [docs/architecture.md](docs/architecture.md).
 
 ## Project structure
