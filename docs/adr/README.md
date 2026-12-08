@@ -12,7 +12,8 @@ format from Michael Nygard: context, decision, consequences, status.
 | [0002](0002-local-first-python-cli.md) | Local-first Python CLI | accepted |
 | [0003](0003-content-as-data-with-official-sources.md) | Content as data with official sources | accepted |
 | [0004](0004-three-scope-outcomes-never-a-verdict.md) | Three scope outcomes, never a verdict | accepted |
-| [0005](0005-main-dev-branch-model.md) | `main` + `dev` branch model | accepted |
+| [0005](0005-main-dev-branch-model.md) | `main` + `dev` branch model | superseded by 0006 |
+| [0006](0006-single-main-branch.md) | Single `main` branch | accepted |
 
 ## Adding one
 

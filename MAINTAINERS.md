@@ -10,8 +10,8 @@ for how roles are granted.
 ## Responsibilities
 
 - Triage issues and keep labels and milestones current.
-- Review PRs within a reasonable time and merge to `dev`.
-- Cut releases from `dev` to `main` per
+- Review PRs within a reasonable time and merge to `main`.
+- Cut releases on `main` per
   [docs/release-process.md](docs/release-process.md).
 - Sign content and translation reviews before they are treated as final.
 - Respond to security reports privately.

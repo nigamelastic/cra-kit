@@ -118,8 +118,6 @@ conditions to verify instead of declaring an exemption.
 
 Open the interactive version: [applicability outcomes](docs/cra-kit-branching.html).
 
-Open the interactive version: [applicability outcomes](docs/cra-kit-branching.html).
-
 ## Architecture
 
 ```

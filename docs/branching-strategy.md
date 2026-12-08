@@ -1,20 +1,23 @@
 # Branching strategy
 
-We use a two-branch model: `main` is what users get, `dev` is where work lands.
+We use a single long-lived branch: `main`. Every change is a short-lived branch
+and a pull request.
 
 ```
 task/T-04-obligations ─┐
-docs/wiki-pages ──────┤──► dev ──► release PR ──► main ──► tag vX.Y.Z
-fix/cli-exit-code ────┘                     ▲
-hotfix/security ────────────────────────────┘
+docs/wiki-pages ──────┤──► pull request ──► main ──► tag vX.Y.Z
+fix/cli-exit-code ────┘
+hotfix/security ──────┘
 ```
 
-## Long-lived branches
+## The one long-lived branch
 
 | Branch | Purpose | Rules |
 |---|---|---|
-| `main` | Stable, released code | PR only, CI must pass, tagged for releases |
-| `dev` | Integration of finished work | PR only, CI must pass |
+| `main` | Stable, released code and the default branch | PR only, CI must pass, tagged for releases |
+
+There is no `dev` branch. A change is ready when its pull request passes CI and
+has been reviewed, and it merges straight into `main`.
 
 ## Short-lived branches
 
@@ -26,16 +29,17 @@ hotfix/security ─────────────────────�
 | `content/short-name` | Obligation, template or translation content |
 | `docs/short-name` | Documentation only |
 | `chore/short-name` | Tooling, dependencies, CI |
-| `hotfix/short-name` | Urgent fix branched from `main` |
+| `hotfix/short-name` | Urgent fix |
 
 ## Pull requests
 
-- Feature, content, docs and chore branches open PRs **into `dev`**.
-- `dev` opens a **release PR into `main`**. That PR is the release note.
-- A `hotfix/*` opens a PR into `main`, then is back-merged into `dev`.
-- Use squash merge for ordinary PRs and a merge commit for `dev` → `main`, so
-  each release is one visible point in history.
-- Delete the branch after merging.
+- Every branch opens a PR **into `main`**.
+- Every PR runs the automated checks in `.github/workflows/` (lint, format,
+  strict typing, tests with branch coverage, and a socket guard). The required
+  check on `main` is `checks`.
+- Squash merge is the default, so `main` has one commit per change. Delete the
+  branch after merging.
+- A release is a tag on `main`, not a separate branch.
 
 ## Commit messages
 
@@ -47,8 +51,8 @@ docs: explain the release checklist
 fix: return exit code 2 when content is missing
 ```
 
-## Protected branches
+## Protected branch
 
-`main` and `dev` require a pull request and a passing CI check. No direct
-pushes, no force pushes. Maintainers can bypass in an emergency, and the reason
-must be recorded in an issue or ADR afterwards.
+`main` requires a pull request and a passing `checks` run. No direct pushes, no
+force pushes. Maintainers can bypass in an emergency, and the reason must be
+recorded in an issue or ADR afterwards.

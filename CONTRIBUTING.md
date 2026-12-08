@@ -47,7 +47,7 @@ The tests fail if code tries to open a network connection. That is deliberate.
 Tasks live in [TASKS.md](TASKS.md). Claim one card, announce the ID, and use a
 branch named `task/T-0X-short-name`. Touch only the files the task lists.
 
-Open your pull request **into `dev`**, not `main`. See
+Open your pull request **into `main`**. See
 [docs/branching-strategy.md](docs/branching-strategy.md) for the full model.
 
 Commit messages start with the task ID, for example:
@@ -56,7 +56,7 @@ Commit messages start with the task ID, for example:
 T-04: map manufacturer obligations
 ```
 
-Releases go from `dev` to `main`; the process is in
+Releases are tags on `main`; the process is in
 [docs/release-process.md](docs/release-process.md). Project conventions,
 labels and decision records are in
 [docs/project-management.md](docs/project-management.md),

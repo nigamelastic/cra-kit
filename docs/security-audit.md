@@ -77,6 +77,8 @@ GitHub Security Advisory link is added.
 
 ## Positive controls kept for contributors
 
+- Every pull request runs lint, format, strict typing and the full test suite.
+- CodeQL static analysis and dependency review run on pull requests.
 - Branch tests for every questionnaire path, with 100% branch coverage.
 - A socket guard in `tests/conftest.py` that fails any network attempt.
 - Official-host allowlists and schema validation for all obligation content.

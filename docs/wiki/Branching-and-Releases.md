@@ -4,16 +4,16 @@ Full detail: https://github.com/nigamelastic/cra-kit/blob/main/docs/branching-st
 
 ```
 task/* ─┐
-docs/* ─┤──► dev ──► release PR ──► main ──► tag vX.Y.Z
-fix/* ──┘                  ▲
-hotfix/* ──────────────────┘
+docs/* ─┤──► pull request ──► main ──► tag vX.Y.Z
+fix/* ──┘
 ```
 
-- `main`: stable, released, tagged. PR only.
-- `dev`: integration branch. PR only, target for ordinary work.
-- Short-lived branches are deleted after merge.
-- Squash merge for ordinary PRs; merge commit for `dev` → `main`.
-
-Releases follow Semantic Versioning and Keep a Changelog. The checklist lives
-in https://github.com/nigamelastic/cra-kit/blob/main/docs/release-process.md
-and the history in `CHANGELOG.md`.
+- `main` is the only long-lived branch and the default branch. PR only.
+- Every change uses a short-lived branch and a PR into `main`.
+- Every PR must pass the required `checks` workflow (lint, format, strict
+  typing, tests with branch coverage and a socket guard).
+- Squash merge; delete the branch after merging.
+- Releases are tags on `main`, following Semantic Versioning and Keep a
+  Changelog. See
+  https://github.com/nigamelastic/cra-kit/blob/main/docs/release-process.md
+  and `CHANGELOG.md`.
