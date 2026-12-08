@@ -194,4 +194,6 @@ participating agrees to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 Code: [Apache-2.0](LICENSE). Content: [CC-BY-4.0](LICENSE-CONTENT) with
 attribution. Translations must preserve legal meaning and cite the same sources
-as the English original.
+as the English original. Third-party notices for the generated diagrams
+(Archify, JetBrains Mono, Simple Icons) are in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
