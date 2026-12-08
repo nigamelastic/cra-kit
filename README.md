@@ -10,7 +10,7 @@
 
 In 2026, a majority of small organizations still don't know whether the CRA applies to them. Small and medium enterprises are the most dependent on open source and the least equipped to handle compliance. What's missing is not policy analysis — it's operational toolkits and clear guidance.
 
-`cra-kit` is that toolkit, in plain language, with every obligation linked to official text. (Evidence: `../../SOURCES.md`.)
+`cra-kit` is that toolkit, in plain language, with every obligation linked to official text. (Sources: [content/sources.md](content/sources.md).)
 
 ---
 
@@ -74,7 +74,7 @@ This is guidance, not legal advice. Verify with official sources and, if needed,
 
 ---
 
-## Planned CLI
+## CLI
 
 ```bash
 cra-kit assess                          # interactive questionnaire
@@ -88,13 +88,22 @@ cra-kit sources                         # list all official links used
 
 ## Project status
 
-**Status: specification complete — implementation not started.** Start with `T-01`.
+**Status: all ten task cards implemented and in `[review]`.** Code, English
+content, templates, CLI, and ES/FR/DE translations exist and the test suite
+passes. Content and translations still need human sign-off before they are
+treated as final.
+
+- [Task list and status](TASKS.md)
+- [Final review checklist](docs/final-review.md)
+- [Security audit](docs/security-audit.md)
+- [Limitations](docs/limitations.md)
+- [Architecture notes and diagrams](docs/architecture.md)
 
 ---
 
 ## How to contribute
 
-Read `AGENTS.md` first. Content contributions need an official source link **and** a human reviewer. Code contributions must never produce a compliance verdict.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and `AGENTS.md` first. Content contributions need an official source link **and** a human reviewer. Code contributions must never produce a compliance verdict. Everyone participating agrees to the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately as described in [SECURITY.md](SECURITY.md).
 
 **Disclaimer:** This project provides guidance, not legal advice. Always verify against official sources and consult a qualified professional for your specific situation.
 
@@ -102,4 +111,4 @@ Read `AGENTS.md` first. Content contributions need an official source link **and
 
 ## License
 
-Code: Apache-2.0. Content: CC-BY-4.0. Translations must preserve legal meaning and cite the same sources as the English original.
+Code: [Apache-2.0](LICENSE). Content: [CC-BY-4.0](LICENSE-CONTENT). Translations must preserve legal meaning and cite the same sources as the English original.

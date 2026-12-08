@@ -51,6 +51,9 @@ human sign-off. Content still needs the review recorded in
 4. Add a maintainer security contact to `SECURITY.md` before publication.
 5. Decide whether to wire a `--language` option into the CLI. Translations are
    currently reviewed content files; generated folders are English only.
+6. Address the low-severity items in
+   [security-audit.md](security-audit.md): runtime schema validation for
+   content, SHA-pinned CI actions, and dependency upper bounds.
 
 All three translations (ES/FR/DE) are merged into `integration/wip` with item
 IDs and source URLs identical to English. Their review files remain unsigned.
