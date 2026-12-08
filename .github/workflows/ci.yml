@@ -23,5 +23,7 @@ jobs:
         run: ruff format --check src tests
       - name: Type check
         run: mypy --strict src
+      - name: Dependency audit
+        run: pip-audit
       - name: Tests with branch coverage and socket guard
         run: pytest

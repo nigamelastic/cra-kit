@@ -16,8 +16,8 @@ so in the changelog.
 2. Human content review is signed where required.
 3. `CHANGELOG.md` has the new version with the date and grouped entries.
 4. `.venv/bin/ruff check src tests`, `ruff format --check`, `mypy --strict src`
-   and `PYTHONPATH=src .venv/bin/pytest` pass on `dev`.
-5. Open a release PR from `dev` to `main` titled `release: vX.Y.Z`.
+   and `PYTHONPATH=src .venv/bin/pytest` pass on `main` (or on the release PR).
+5. Open a release PR titled `release: vX.Y.Z` containing the changelog entry.
 6. After merge, tag and publish:
 
    ```bash
@@ -27,7 +27,7 @@ so in the changelog.
    gh release create vX.Y.Z --title vX.Y.Z --notes-from-tag
    ```
 
-7. Back-merge `main` into `dev` so the changelog stays aligned.
+7. Confirm `main` contains the tag and that the changelog entry matches it.
 
 ## Content releases
 

@@ -1,6 +1,6 @@
 # 0005: `main` + `dev` branch model
 
-- **Status:** accepted
+- **Status:** superseded by [0006](0006-single-main-branch.md)
 - **Date:** 2026-12-08
 
 ## Context
