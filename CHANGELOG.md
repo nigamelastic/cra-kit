@@ -17,7 +17,11 @@ All notable changes to this project are documented here. The format follows
 - English glossary, a fictional worked example, and ES/FR/DE translations.
 - Content JSON schema and an official-source ledger.
 - Architecture and applicability diagrams.
-- CI with linting, strict typing, branch coverage and a socket guard.
+- CI with linting, strict typing, branch coverage, a socket guard, pip-audit,
+  CodeQL and a wheel-install job that runs the CLI outside the checkout.
+- Content, templates and translations are packaged with the wheel, and loaded
+  obligation sources must be official EU URLs.
+- Live interactive diagrams on GitHub Pages.
 - Contributor docs: CONTRIBUTING, CODE OF CONDUCT, SECURITY, GOVERNANCE,
   MAINTAINERS, ADRs, issue and PR templates, Dependabot.
 
