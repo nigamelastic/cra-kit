@@ -40,7 +40,11 @@ instead of the installed content.
 
 **Recommendation:** validate loaded items against `content/items.schema.json`
 at runtime, or require `--content DIR` instead of an implicit fallback.
-**Status:** documented, not changed (would alter the CLI contract in T-08).
+**Status:** mitigated in T-11 — the wheel now ships `content/`, `templates/`
+and `translations/` under `cra_kit/resources/`, `_resource_dir` prefers them
+over the working directory, and every loaded item's `source_url` must be an
+HTTPS URL on `europa.eu`. An explicit `--content DIR` remains a possible
+follow-up.
 
 ### 2. Low: CI actions are referenced by tag, not commit SHA
 

@@ -33,6 +33,13 @@ cra-kit = "cra_kit.cli:app"
 [tool.hatch.build.targets.wheel]
 packages = ["src/cra_kit"]
 
+# Ship the local-only data with the package so an installed CLI works outside
+# a source checkout. The repository layout stays unchanged.
+[tool.hatch.build.targets.wheel.force-include]
+"content" = "cra_kit/resources/content"
+"templates" = "cra_kit/resources/templates"
+"translations" = "cra_kit/resources/translations"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --cov=src/cra_kit --cov-branch --cov-report=term-missing"

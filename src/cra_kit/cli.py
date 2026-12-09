@@ -15,6 +15,7 @@ from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Annotated, NoReturn
 from unittest.mock import patch
+from urllib.parse import urlparse
 
 import typer
 import yaml
@@ -114,14 +115,26 @@ def _no_network() -> Iterator[None]:
         yield
 
 
+def _resource_roots(name: str) -> list[Path]:
+    """Candidate folders for bundled data, most trusted first.
+
+    An installed package keeps the data under ``cra_kit/resources``. A source
+    checkout has it at the repository root. The working directory is the last
+    resort, so an untrusted checkout cannot shadow the installed content.
+    """
+    module_dir = Path(__file__).resolve().parent
+    return [
+        module_dir / "resources" / name,
+        module_dir.parents[1] / name,
+        Path.cwd() / name,
+    ]
+
+
 def _resource_dir(name: str) -> Path:
     """Find a bundled folder, with a fallback to the current directory."""
-    beside_module = Path(__file__).resolve().parents[2] / name
-    if beside_module.is_dir():
-        return beside_module
-    beside_cwd = Path.cwd() / name
-    if beside_cwd.is_dir():
-        return beside_cwd
+    for candidate in _resource_roots(name):
+        if candidate.is_dir():
+            return candidate
     _exit_missing(f"The local {name} folder is missing. Run cra-kit from a checkout.")
 
 
@@ -201,6 +214,15 @@ def _print_result(result: ApplicabilityResult) -> None:
         typer.echo(f"- {key}: {url}")
 
 
+def _is_official_url(value: str) -> bool:
+    """True for HTTPS URLs on europa.eu, the only accepted obligation hosts."""
+    parsed = urlparse(value)
+    host = (parsed.hostname or "").lower()
+    return parsed.scheme == "https" and (
+        host == "europa.eu" or host.endswith(".europa.eu")
+    )
+
+
 def _load_obligations(directory: Path) -> list[dict[str, object]]:
     """Load items and refuse to work if a required local field is missing."""
     items = load_items(directory)
@@ -211,6 +233,9 @@ def _load_obligations(directory: Path) -> list[dict[str, object]]:
             value = item.get(field)
             if not isinstance(value, str) or not value.strip():
                 _exit_missing(f"An obligation item is missing {field}: {directory}")
+        source_url = item.get("source_url")
+        if not isinstance(source_url, str) or not _is_official_url(source_url):
+            _exit_missing(f"An obligation item has a non-official source: {directory}")
         applies_when = item.get("applies_when")
         if not isinstance(applies_when, Mapping):
             _exit_missing(f"An obligation item is missing applies_when: {directory}")
