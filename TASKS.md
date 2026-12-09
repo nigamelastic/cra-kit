@@ -173,3 +173,23 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 - Safety checklist fully checked.
 
 **Files:** docs. **Estimate:** 2 h. **Depends on:** T-08.
+
+---
+
+## T-11 — Package data with the wheel and validate sources `[review]`
+
+**Steps**
+1. `pyproject.toml`: force-include `content/`, `templates/` and `translations/`
+   into the wheel as `cra_kit/resources/`.
+2. `cli._resource_roots`: prefer packaged resources, then the checkout, then
+   the working directory.
+3. `cli._load_obligations`: reject any obligation whose `source_url` is not an
+   HTTPS URL on `europa.eu`.
+
+**Acceptance criteria**
+- The installed CLI finds its data outside a checkout.
+- An untrusted working directory cannot shadow packaged content.
+- Non-official obligation sources exit with code 2.
+- Tests cover the preference order and the host check.
+
+**Files:** `pyproject.toml`, `cli.py`, tests. **Estimate:** 2 h. **Depends on:** T-08.

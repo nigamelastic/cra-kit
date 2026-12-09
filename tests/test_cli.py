@@ -370,3 +370,43 @@ def test_generate_missing_translation_exits_2(
         ],
     )
     assert result.exit_code == 2
+
+
+def test_resource_dir_prefers_packaged_resources(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    package = tmp_path / "pkg" / "cra_kit"
+    packaged = package / "resources" / "content"
+    packaged.mkdir(parents=True)
+    (tmp_path / "content").mkdir()
+    monkeypatch.setattr(cli, "__file__", str(package / "cli.py"))
+    assert cli._resource_dir("content") == packaged
+
+
+def test_resource_dir_uses_working_directory_last(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    package = tmp_path / "pkg" / "cra_kit"
+    package.mkdir(parents=True)
+    workdir = tmp_path / "work"
+    (workdir / "content").mkdir(parents=True)
+    monkeypatch.setattr(cli, "__file__", str(package / "cli.py"))
+    monkeypatch.chdir(workdir)
+    assert cli._resource_dir("content") == workdir / "content"
+
+
+def test_load_obligations_rejects_unofficial_source(tmp_path: Path) -> None:
+    import typer
+
+    item = {
+        "id": "bad-01",
+        "title": "Bad",
+        "plain": "Bad source.",
+        "action": "Fix it.",
+        "source_url": "https://example.com/not-official",
+        "applies_when": {"role": ["manufacturer"], "scope": ["likely_in_scope"]},
+    }
+    (tmp_path / "bad.yaml").write_text(yaml.safe_dump([item]), encoding="utf-8")
+    with pytest.raises(typer.Exit) as caught:
+        cli._load_obligations(tmp_path)
+    assert caught.value.exit_code == 2
