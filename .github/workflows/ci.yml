@@ -27,3 +27,33 @@ jobs:
         run: pip-audit
       - name: Tests with branch coverage and socket guard
         run: pytest
+
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build the wheel
+        run: pip wheel . -w dist --no-deps
+      - name: Install it in a clean environment
+        run: |
+          python -m venv /tmp/wheel-venv
+          /tmp/wheel-venv/bin/pip install dist/*.whl
+      - name: Run the installed CLI outside the checkout
+        working-directory: /tmp
+        run: |
+          cat > answers.yaml <<'YAML'
+          has_digital_elements: true
+          placed_on_eu_market: true
+          develops_or_has_developed: true
+          own_branding: false
+          substantial_modification: false
+          non_commercial: false
+          YAML
+          /tmp/wheel-venv/bin/cra-kit assess --answers answers.yaml
+          /tmp/wheel-venv/bin/cra-kit generate --answers answers.yaml --out /tmp/compliance
+          /tmp/wheel-venv/bin/cra-kit status /tmp/compliance
+          test -f /tmp/compliance/checklist.md
+          test -f /tmp/compliance/vulnerability-process.md
