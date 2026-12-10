@@ -98,7 +98,7 @@ shows your progress. `sources` lists the official links this kit uses.
 
 | Command | What it does |
 |---|---|
-| `cra-kit assess [--answers FILE]` | Ask (or read) the six questions and print scope guidance. |
+| `cra-kit assess [--answers FILE] [--json]` | Ask (or read) the six questions and print scope guidance, or JSON for scripts. |
 | `cra-kit generate --answers FILE --out DIR` | Write the checklist, status file, sources and templates. |
 | `cra-kit status DIR` | Count item statuses and list items needing review. |
 | `cra-kit sources` | Print every official URL used by the kit. |
