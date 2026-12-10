@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class Scope(StrEnum):
@@ -31,6 +31,19 @@ class Role(StrEnum):
     IMPORTER = "importer"
     NON_COMMERCIAL = "non_commercial"
     UNKNOWN = "unknown"
+
+
+class ContentRole(StrEnum):
+    """The four roles an obligation item may target.
+
+    Unlike :class:`Role`, this never includes ``unknown``: content has to say
+    which role an item is for.
+    """
+
+    MANUFACTURER = "manufacturer"
+    DISTRIBUTOR = "distributor"
+    IMPORTER = "importer"
+    NON_COMMERCIAL = "non_commercial"
 
 
 class Answers(BaseModel):
@@ -84,3 +97,41 @@ class ApplicabilityResult(BaseModel):
     reasons: list[str] = Field(min_length=1)
     sources: list[str] = Field(min_length=1)
     summary: str = ""
+
+
+class AppliesWhen(BaseModel):
+    """Which roles and scope results an obligation item is shown for."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    role: list[ContentRole] = Field(min_length=1)
+    scope: list[Scope] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _no_duplicates(self) -> AppliesWhen:
+        if len(self.role) != len(set(self.role)):
+            raise ValueError("role entries must be unique")
+        if len(self.scope) != len(set(self.scope)):
+            raise ValueError("scope entries must be unique")
+        return self
+
+
+# Mirrors content/items.schema.json. Keep the two in sync.
+_OFFICIAL_SOURCE_PATTERN = r"^https://([a-z0-9-]+\.)*europa\.eu(/|$)"
+
+
+class ObligationItem(BaseModel):
+    """One obligation item, validated against the documented content shape."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    title: str = Field(min_length=1)
+    plain: str = Field(min_length=1)
+    action: str = Field(min_length=1)
+    source_url: str = Field(pattern=_OFFICIAL_SOURCE_PATTERN)
+    role: ContentRole | None = None
+    source_note: str | None = None
+    verify_date: bool | None = None
+    priority: str | None = Field(default=None, min_length=1)
+    applies_when: AppliesWhen

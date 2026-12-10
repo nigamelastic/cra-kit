@@ -10,7 +10,7 @@ import json
 import re
 import shutil
 import socket
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator
 from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Annotated, NoReturn
@@ -23,7 +23,7 @@ from pydantic import ValidationError
 
 from cra_kit.constants import DISCLAIMER, check_language
 from cra_kit.generators import item_applies, load_items, write_bundle
-from cra_kit.models import Answers, ApplicabilityResult
+from cra_kit.models import Answers, ApplicabilityResult, ObligationItem
 from cra_kit.questionnaire import SOURCE_URLS, evaluate
 
 app = typer.Typer(
@@ -64,13 +64,6 @@ _TEMPLATE_NAMES: tuple[str, ...] = (
     "vulnerability-process.md",
     "incident-report.md",
     "evidence-log.md",
-)
-_REQUIRED_TEXT_FIELDS: tuple[str, ...] = (
-    "id",
-    "title",
-    "plain",
-    "action",
-    "source_url",
 )
 _STATUSES: tuple[str, ...] = (
     "todo",
@@ -224,21 +217,19 @@ def _is_official_url(value: str) -> bool:
 
 
 def _load_obligations(directory: Path) -> list[dict[str, object]]:
-    """Load items and refuse to work if a required local field is missing."""
+    """Load items and refuse to work if any item breaks the content shape."""
     items = load_items(directory)
     if not items:
         _exit_missing(f"No obligation items were found in {directory}")
     for item in items:
-        for field in _REQUIRED_TEXT_FIELDS:
-            value = item.get(field)
-            if not isinstance(value, str) or not value.strip():
-                _exit_missing(f"An obligation item is missing {field}: {directory}")
-        source_url = item.get("source_url")
-        if not isinstance(source_url, str) or not _is_official_url(source_url):
+        try:
+            validated = ObligationItem.model_validate(item)
+        except ValidationError as error:
+            location = error.errors()[0]["loc"]
+            field = ".".join(str(part) for part in location) or "item"
+            _exit_missing(f"An obligation item has an invalid {field}: {directory}")
+        if not _is_official_url(validated.source_url):
             _exit_missing(f"An obligation item has a non-official source: {directory}")
-        applies_when = item.get("applies_when")
-        if not isinstance(applies_when, Mapping):
-            _exit_missing(f"An obligation item is missing applies_when: {directory}")
     return items
 
 

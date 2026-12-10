@@ -38,7 +38,7 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 
 ---
 
-## T-03 — Content schema and source ledger `[in progress]`
+## T-03 — Content schema and source ledger `[review]`
 
 **Steps**
 1. `content/schema.yaml`: JSON Schema for obligation items per SPEC §6.

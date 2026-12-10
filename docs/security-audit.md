@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-08
 **Scope:** `src/cra_kit/`, `tests/`, dependency set, CI workflow, repository
-contents at `integration/wip`.
+contents on `main`.
 **Method:** manual source review, pattern search for dangerous calls, secret
 scan, `pip-audit`, and test/CI configuration review.
 
@@ -40,11 +40,12 @@ instead of the installed content.
 
 **Recommendation:** validate loaded items against `content/items.schema.json`
 at runtime, or require `--content DIR` instead of an implicit fallback.
-**Status:** mitigated in T-11 — the wheel now ships `content/`, `templates/`
-and `translations/` under `cra_kit/resources/`, `_resource_dir` prefers them
-over the working directory, and every loaded item's `source_url` must be an
-HTTPS URL on `europa.eu`. An explicit `--content DIR` remains a possible
-follow-up.
+**Status:** fixed. T-11 made the wheel ship `content/`, `templates/` and
+`translations/` under `cra_kit/resources/`, and `_resource_dir` now prefers
+them over the working directory. `_load_obligations` validates every item with
+the `ObligationItem` pydantic model (the runtime mirror of the content schema,
+including the official-URL pattern) and re-checks the parsed `source_url` host.
+An explicit `--content DIR` remains a possible follow-up.
 
 ### 2. Low: CI actions are referenced by tag, not commit SHA
 
