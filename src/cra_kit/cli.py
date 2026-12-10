@@ -284,11 +284,22 @@ def assess(
             _print_result(result)
 
 
-def _content_paths(language: str) -> tuple[Path, Path]:
+def _content_root(content_dir: Path | None) -> Path:
+    """Return the content folder, preferring an explicit local override."""
+    if content_dir is None:
+        return _resource_dir("content")
+    return _require_dir(content_dir, "content")
+
+
+def _content_paths(language: str, content_dir: Path | None = None) -> tuple[Path, Path]:
     """Return the obligation and template folders for a language."""
     if language == "en":
-        content_dir = _resource_dir("content")
-        return content_dir / "obligations", _resource_dir("templates")
+        root = _content_root(content_dir)
+        return root / "obligations", _resource_dir("templates")
+    if content_dir is not None:
+        _exit_invalid(
+            "--content applies to English content only. Drop it or use --language en."
+        )
     language_dir = _require_dir(
         _resource_dir("translations") / language, f"{language} translation"
     )
@@ -318,6 +329,16 @@ def generate(
             ),
         ),
     ] = "en",
+    content_dir: Annotated[
+        Path | None,
+        typer.Option(
+            "--content",
+            help=(
+                "Use a local content folder (with obligations/) instead of the "
+                "bundled English one. Only valid with --language en."
+            ),
+        ),
+    ] = None,
 ) -> None:
     """Write a local checklist, status file, sources and process templates."""
     with _no_network():
@@ -330,7 +351,7 @@ def generate(
         answers = _load_answers(answers_file)
         result = evaluate(answers)
 
-        obligations_dir, templates_dir = _content_paths(language)
+        obligations_dir, templates_dir = _content_paths(language, content_dir)
         obligations_dir = _require_dir(obligations_dir, "obligations")
         items = _load_obligations(obligations_dir)
         templates_dir = _require_dir(templates_dir, "templates")
@@ -420,10 +441,10 @@ def status(
             typer.echo("Items needing review: none.")
 
 
-def _collect_source_urls() -> list[str]:
+def _collect_source_urls(content_dir: Path | None = None) -> list[str]:
     """Return every official URL from the ledger and the obligation items."""
-    content_dir = _resource_dir("content")
-    ledger = content_dir / "sources.md"
+    root = _content_root(content_dir)
+    ledger = root / "sources.md"
     if not ledger.is_file():
         _exit_missing(f"The local source ledger is missing: {ledger}")
 
@@ -433,7 +454,7 @@ def _collect_source_urls() -> list[str]:
         if clean_url not in urls:
             urls.append(clean_url)
 
-    obligations_dir = _require_dir(content_dir / "obligations", "obligations")
+    obligations_dir = _require_dir(root / "obligations", "obligations")
     for item in _load_obligations(obligations_dir):
         url = item.get("source_url")
         if isinstance(url, str) and url and url not in urls:
@@ -447,10 +468,17 @@ def sources(
         bool,
         typer.Option("--json", help="Print the official URLs as JSON for scripts."),
     ] = False,
+    content_dir: Annotated[
+        Path | None,
+        typer.Option(
+            "--content",
+            help="Use a local content folder instead of the bundled one.",
+        ),
+    ] = None,
 ) -> None:
     """Print every official URL in the local ledger and obligation items."""
     with _no_network():
-        urls = _collect_source_urls()
+        urls = _collect_source_urls(content_dir)
 
         if json_output:
             payload = {"sources": urls, "disclaimer": DISCLAIMER}

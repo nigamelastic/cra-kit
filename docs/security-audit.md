@@ -45,7 +45,7 @@ at runtime, or require `--content DIR` instead of an implicit fallback.
 them over the working directory. `_load_obligations` validates every item with
 the `ObligationItem` pydantic model (the runtime mirror of the content schema,
 including the official-URL pattern) and re-checks the parsed `source_url` host.
-An explicit `--content DIR` remains a possible follow-up.
+`generate` and `sources` also accept an explicit `--content DIR` override.
 
 ### 2. Low: CI actions are referenced by tag, not commit SHA
 

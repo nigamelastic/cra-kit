@@ -227,3 +227,21 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 - The disclaimer is included in both payloads.
 
 **Files:** `cli.py`, tests. **Estimate:** 1 h. **Depends on:** T-08.
+
+---
+
+## T-14 — Explicit content override `[review]`
+
+**Steps**
+1. `cli._content_root`: use `--content DIR` when given, else the bundled folder.
+2. `cli.generate` and `cli.sources`: accept `--content`.
+3. Restrict the override to English content, where the layout is known.
+4. `tests/test_cli.py`: custom item appears in the checklist, the ledger is
+   read from the override, and `--content` with a translation exits 1.
+
+**Acceptance criteria**
+- A local content folder replaces the bundled English one for both commands.
+- Items from the override still pass the runtime shape and source checks.
+- Mixing `--content` with `--language es|fr|de` is a clear error (exit 1).
+
+**Files:** `cli.py`, tests. **Estimate:** 2 h. **Depends on:** T-08, T-11.

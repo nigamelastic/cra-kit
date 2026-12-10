@@ -480,3 +480,72 @@ def test_sources_json_output() -> None:
         assert url.startswith("https://")
         assert "europa.eu" in url
     _assert_clean(result.output)
+
+
+def _write_content(root: Path, title: str = "Custom local obligation") -> Path:
+    obligations = root / "obligations"
+    obligations.mkdir(parents=True)
+    item = {
+        "id": "custom-01",
+        "title": title,
+        "plain": "A local item for testing.",
+        "action": "Check it.",
+        "source_url": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng",
+        "applies_when": {"role": ["manufacturer"], "scope": ["likely_in_scope"]},
+    }
+    (obligations / "custom.yaml").write_text(yaml.safe_dump([item]), encoding="utf-8")
+    (root / "sources.md").write_text(
+        "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng\n", encoding="utf-8"
+    )
+    return root
+
+
+def test_generate_uses_explicit_content(tmp_path: Path) -> None:
+    content = _write_content(tmp_path / "content")
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    out_dir = tmp_path / "out"
+    result = CliRunner().invoke(
+        app,
+        [
+            "generate",
+            "--answers",
+            str(answers_path),
+            "--out",
+            str(out_dir),
+            "--content",
+            str(content),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    checklist = (out_dir / "checklist.md").read_text(encoding="utf-8")
+    assert "Custom local obligation" in checklist
+    _assert_clean(result.output)
+
+
+def test_generate_rejects_content_with_a_translation(tmp_path: Path) -> None:
+    content = _write_content(tmp_path / "content")
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    result = CliRunner().invoke(
+        app,
+        [
+            "generate",
+            "--answers",
+            str(answers_path),
+            "--out",
+            str(tmp_path / "out"),
+            "--language",
+            "es",
+            "--content",
+            str(content),
+        ],
+    )
+    assert result.exit_code == 1
+    assert "English content only" in result.output
+
+
+def test_sources_uses_explicit_content(tmp_path: Path) -> None:
+    content = _write_content(tmp_path / "content")
+    result = CliRunner().invoke(app, ["sources", "--content", str(content)])
+    assert result.exit_code == 0, result.output
+    assert "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng" in result.output
+    _assert_clean(result.output)
