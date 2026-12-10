@@ -27,6 +27,11 @@ object each, for example `cra-kit assess --answers answers.yaml --json`.
 English content, with ES, FR and DE translations that still need human review.
 `generate --language es|fr|de` selects one.
 
+**Can I use my own obligation content?**
+Yes. `cra-kit generate` and `cra-kit sources` accept `--content DIR` with a
+folder laid out like `content/` (an `obligations/` folder and `sources.md`).
+It replaces the bundled English content and is validated the same way.
+
 **Where do the sources come from?**
 Official EUR-Lex pages, listed in `content/sources.md`.
 
