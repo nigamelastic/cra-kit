@@ -445,3 +445,38 @@ def test_assess_json_output(tmp_path: Path) -> None:
     assert payload["disclaimer"] == DISCLAIMER
     assert [source["url"] for source in payload["sources"]] == list(_OFFICIAL_URLS)
     _assert_clean(result.output)
+
+
+def test_status_json_output(tmp_path: Path) -> None:
+    data = {
+        "items": [
+            {"id": "a-01", "status": "done"},
+            {"id": "a-02", "status": "needs_review"},
+            {"id": "a-03", "status": "mystery"},
+        ]
+    }
+    (tmp_path / "status.json").write_text(json.dumps(data), encoding="utf-8")
+    result = CliRunner().invoke(app, ["status", str(tmp_path), "--json"])
+    assert result.exit_code == 0, result.output
+    payload = json.loads(result.output)
+    assert payload["directory"] == str(tmp_path)
+    assert payload["total"] == 3
+    assert payload["counts"]["done"] == 1
+    assert payload["counts"]["needs_review"] == 1
+    assert payload["needs_review"] == ["a-02", "a-03 (status not recognised)"]
+    assert payload["disclaimer"] == DISCLAIMER
+    _assert_clean(result.output)
+
+
+def test_sources_json_output() -> None:
+    result = CliRunner().invoke(app, ["sources", "--json"])
+    assert result.exit_code == 0, result.output
+    payload = json.loads(result.output)
+    assert payload["disclaimer"] == DISCLAIMER
+    assert payload["sources"]
+    for url in _OFFICIAL_URLS:
+        assert url in payload["sources"]
+    for url in payload["sources"]:
+        assert url.startswith("https://")
+        assert "europa.eu" in url
+    _assert_clean(result.output)

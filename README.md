@@ -100,8 +100,8 @@ shows your progress. `sources` lists the official links this kit uses.
 |---|---|
 | `cra-kit assess [--answers FILE] [--json]` | Ask (or read) the six questions and print scope guidance, or JSON for scripts. |
 | `cra-kit generate --answers FILE --out DIR` | Write the checklist, status file, sources and templates. |
-| `cra-kit status DIR` | Count item statuses and list items needing review. |
-| `cra-kit sources` | Print every official URL used by the kit. |
+| `cra-kit status DIR [--json]` | Count item statuses and list items needing review. |
+| `cra-kit sources [--json]` | Print every official URL used by the kit. |
 
 Exit codes: `0` success, `1` invalid answers, `2` missing local content,
 `3` an attempted network call (blocked).
