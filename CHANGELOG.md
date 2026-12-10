@@ -21,6 +21,8 @@ All notable changes to this project are documented here. The format follows
   CodeQL and a wheel-install job that runs the CLI outside the checkout.
 - Content, templates and translations are packaged with the wheel, and loaded
   obligation sources must be official EU URLs.
+- Obligation items are validated at runtime against the documented content
+  shape (`ObligationItem`), mirroring `content/items.schema.json`.
 - Live interactive diagrams on GitHub Pages.
 - Contributor docs: CONTRIBUTING, CODE OF CONDUCT, SECURITY, GOVERNANCE,
   MAINTAINERS, ADRs, issue and PR templates, Dependabot.

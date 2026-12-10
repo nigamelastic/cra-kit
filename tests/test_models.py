@@ -5,7 +5,14 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from cra_kit.models import Answers, ApplicabilityResult, Role, Scope
+from cra_kit.models import (
+    Answers,
+    ApplicabilityResult,
+    ContentRole,
+    ObligationItem,
+    Role,
+    Scope,
+)
 
 
 def test_answers_default_to_unknown() -> None:
@@ -51,3 +58,64 @@ def test_result_requires_a_reason_and_a_source() -> None:
         ApplicabilityResult(
             scope=Scope.NEEDS_MORE_INFORMATION, reasons=["A reason."], sources=[]
         )
+
+
+def valid_item() -> dict[str, object]:
+    """Return an obligation item that matches content/items.schema.json."""
+    return {
+        "id": "vuln-handling-01",
+        "title": "Have a vulnerability handling process",
+        "plain": "Write down how you receive, assess and fix security issues.",
+        "action": "Create a one-page document describing who does what.",
+        "source_url": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng",
+        "role": "manufacturer",
+        "applies_when": {"role": ["manufacturer"], "scope": ["likely_in_scope"]},
+    }
+
+
+def test_obligation_item_accepts_the_documented_shape() -> None:
+    item = ObligationItem.model_validate(valid_item())
+    assert item.applies_when.role == [ContentRole.MANUFACTURER]
+    assert item.applies_when.scope == [Scope.LIKELY_IN_SCOPE]
+
+
+def test_obligation_item_rejects_unknown_role() -> None:
+    bad = valid_item() | {
+        "applies_when": {"role": ["unknown"], "scope": ["likely_in_scope"]}
+    }
+    with pytest.raises(ValidationError):
+        ObligationItem.model_validate(bad)
+
+
+def test_obligation_item_rejects_duplicate_scope() -> None:
+    bad = valid_item() | {
+        "applies_when": {
+            "role": ["manufacturer"],
+            "scope": ["likely_in_scope", "likely_in_scope"],
+        }
+    }
+    with pytest.raises(ValidationError):
+        ObligationItem.model_validate(bad)
+
+
+def test_obligation_item_rejects_extra_fields() -> None:
+    with pytest.raises(ValidationError):
+        ObligationItem.model_validate(valid_item() | {"legal_advice": "yes"})
+
+
+def test_obligation_item_rejects_a_non_official_source() -> None:
+    with pytest.raises(ValidationError):
+        ObligationItem.model_validate(
+            valid_item() | {"source_url": "https://example.com/reg"}
+        )
+
+
+def test_obligation_item_rejects_duplicate_role() -> None:
+    bad = valid_item() | {
+        "applies_when": {
+            "role": ["manufacturer", "manufacturer"],
+            "scope": ["likely_in_scope"],
+        }
+    }
+    with pytest.raises(ValidationError):
+        ObligationItem.model_validate(bad)

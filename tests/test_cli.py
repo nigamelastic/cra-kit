@@ -410,3 +410,23 @@ def test_load_obligations_rejects_unofficial_source(tmp_path: Path) -> None:
     with pytest.raises(typer.Exit) as caught:
         cli._load_obligations(tmp_path)
     assert caught.value.exit_code == 2
+
+
+def test_load_obligations_rejects_invalid_applies_when(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import typer
+
+    item = {
+        "id": "bad-02",
+        "title": "Bad",
+        "plain": "Bad shape.",
+        "action": "Fix it.",
+        "source_url": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng",
+        "applies_when": {"role": "manufacturer", "scope": ["likely_in_scope"]},
+    }
+    (tmp_path / "bad.yaml").write_text(yaml.safe_dump([item]), encoding="utf-8")
+    with pytest.raises(typer.Exit) as caught:
+        cli._load_obligations(tmp_path)
+    assert caught.value.exit_code == 2
+    assert "applies_when" in capsys.readouterr().err
