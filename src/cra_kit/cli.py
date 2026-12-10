@@ -350,44 +350,66 @@ def generate(
         typer.echo(f"Edit status.json as you work. Then run: cra-kit status {out_dir}")
 
 
+def _read_status(path: Path) -> tuple[int, dict[str, int], list[str]]:
+    """Read status.json and return its item count, status counts and review list."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        _exit_missing(f"We could not read the status file: {path}")
+    try:
+        data: object = json.loads(text)
+    except json.JSONDecodeError:
+        _exit_missing(f"The status file is not valid JSON: {path}")
+    if not isinstance(data, dict):
+        _exit_missing(f"The status file must hold a record: {path}")
+    raw_items = data.get("items")
+    if not isinstance(raw_items, list):
+        _exit_missing(f"The status file has no items list: {path}")
+
+    counts = {name: 0 for name in _STATUSES}
+    needs_review: list[str] = []
+    for entry in raw_items:
+        if not isinstance(entry, dict):
+            _exit_missing(f"The status file has a badly shaped item: {path}")
+        identifier = entry.get("id")
+        label = identifier if isinstance(identifier, str) else "unknown id"
+        value = entry.get("status")
+        if isinstance(value, str) and value in counts:
+            counts[value] += 1
+        else:
+            needs_review.append(f"{label} (status not recognised)")
+        if value == "needs_review":
+            needs_review.append(label)
+    return len(raw_items), counts, needs_review
+
+
 @app.command()
-def status(directory: Path) -> None:
+def status(
+    directory: Path,
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Print the counts as JSON for scripts."),
+    ] = False,
+) -> None:
     """Show counts from a local status.json and list items needing review."""
     with _no_network():
         folder = _require_dir(directory, "output")
-        path = folder / "status.json"
-        try:
-            text = path.read_text(encoding="utf-8")
-        except OSError:
-            _exit_missing(f"We could not read the status file: {path}")
-        try:
-            data: object = json.loads(text)
-        except json.JSONDecodeError:
-            _exit_missing(f"The status file is not valid JSON: {path}")
-        if not isinstance(data, dict):
-            _exit_missing(f"The status file must hold a record: {path}")
-        raw_items = data.get("items")
-        if not isinstance(raw_items, list):
-            _exit_missing(f"The status file has no items list: {path}")
+        total, counts, needs_review = _read_status(folder / "status.json")
 
-        counts = {name: 0 for name in _STATUSES}
-        needs_review: list[str] = []
-        for entry in raw_items:
-            if not isinstance(entry, dict):
-                _exit_missing(f"The status file has a badly shaped item: {path}")
-            identifier = entry.get("id")
-            label = identifier if isinstance(identifier, str) else "unknown id"
-            value = entry.get("status")
-            if isinstance(value, str) and value in counts:
-                counts[value] += 1
-            else:
-                needs_review.append(f"{label} (status not recognised)")
-            if value == "needs_review":
-                needs_review.append(label)
+        if json_output:
+            payload = {
+                "directory": str(folder),
+                "total": total,
+                "counts": counts,
+                "needs_review": needs_review,
+                "disclaimer": DISCLAIMER,
+            }
+            typer.echo(json.dumps(payload, indent=2, ensure_ascii=False))
+            return
 
         typer.echo(DISCLAIMER)
         typer.echo("")
-        typer.echo(f"Progress in {folder} ({len(raw_items)} items):")
+        typer.echo(f"Progress in {folder} ({total} items):")
         for name in _STATUSES:
             typer.echo(f"- {name}: {counts[name]}")
         if needs_review:
@@ -398,26 +420,42 @@ def status(directory: Path) -> None:
             typer.echo("Items needing review: none.")
 
 
+def _collect_source_urls() -> list[str]:
+    """Return every official URL from the ledger and the obligation items."""
+    content_dir = _resource_dir("content")
+    ledger = content_dir / "sources.md"
+    if not ledger.is_file():
+        _exit_missing(f"The local source ledger is missing: {ledger}")
+
+    urls: list[str] = []
+    for url in _URL_PATTERN.findall(ledger.read_text(encoding="utf-8")):
+        clean_url = url.rstrip(".,;:")
+        if clean_url not in urls:
+            urls.append(clean_url)
+
+    obligations_dir = _require_dir(content_dir / "obligations", "obligations")
+    for item in _load_obligations(obligations_dir):
+        url = item.get("source_url")
+        if isinstance(url, str) and url and url not in urls:
+            urls.append(url)
+    return urls
+
+
 @app.command()
-def sources() -> None:
+def sources(
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Print the official URLs as JSON for scripts."),
+    ] = False,
+) -> None:
     """Print every official URL in the local ledger and obligation items."""
     with _no_network():
-        content_dir = _resource_dir("content")
-        ledger = content_dir / "sources.md"
-        if not ledger.is_file():
-            _exit_missing(f"The local source ledger is missing: {ledger}")
+        urls = _collect_source_urls()
 
-        urls: list[str] = []
-        for url in _URL_PATTERN.findall(ledger.read_text(encoding="utf-8")):
-            clean_url = url.rstrip(".,;:")
-            if clean_url not in urls:
-                urls.append(clean_url)
-
-        obligations_dir = _require_dir(content_dir / "obligations", "obligations")
-        for item in _load_obligations(obligations_dir):
-            url = item.get("source_url")
-            if isinstance(url, str) and url and url not in urls:
-                urls.append(url)
+        if json_output:
+            payload = {"sources": urls, "disclaimer": DISCLAIMER}
+            typer.echo(json.dumps(payload, indent=2, ensure_ascii=False))
+            return
 
         output = (
             DISCLAIMER

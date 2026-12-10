@@ -210,3 +210,20 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 - The disclaimer is included, and the output never contains a verdict.
 
 **Files:** `cli.py`, tests. **Estimate:** 1 h. **Depends on:** T-08.
+
+---
+
+## T-13 — Machine-readable status and sources output `[review]`
+
+**Steps**
+1. `cli.status`: add `--json` and move the parsing into `_read_status`.
+2. `cli.sources`: add `--json` and move URL collection into `_collect_source_urls`.
+3. `tests/test_cli.py`: parse both outputs and check counts, review labels,
+   official URLs and the disclaimer.
+
+**Acceptance criteria**
+- Both commands print one valid JSON object and no prose around it.
+- Human-readable output is unchanged.
+- The disclaimer is included in both payloads.
+
+**Files:** `cli.py`, tests. **Estimate:** 1 h. **Depends on:** T-08.

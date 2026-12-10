@@ -13,8 +13,8 @@ All notable changes to this project are documented here. The format follows
   roles, each item linked to EUR-Lex.
 - Checklist, `status.json` and source-list generators.
 - Vulnerability-handling, incident-report and evidence-log templates.
-- CLI: `assess` (with `--json`), `generate`, `status`, `sources`, and
-  `generate --language`.
+- CLI: `assess`, `generate`, `status` and `sources`, with `--json` on the
+  read-only commands, plus `generate --language`.
 - English glossary, a fictional worked example, and ES/FR/DE translations.
 - Content JSON schema and an official-source ledger.
 - Architecture and applicability diagrams.
