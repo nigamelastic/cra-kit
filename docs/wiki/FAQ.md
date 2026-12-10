@@ -19,6 +19,10 @@ non-commercial activity, with conditions.
 **Does it send my answers anywhere?**
 No. It runs entirely on your machine, with no network access.
 
+**Can I use the output in a script?**
+Yes. `cra-kit assess --answers answers.yaml --json` prints one JSON object
+with the scope, role, reasons, official source URLs and the disclaimer.
+
 **Which languages are supported?**
 English content, with ES, FR and DE translations that still need human review.
 `generate --language es|fr|de` selects one.
