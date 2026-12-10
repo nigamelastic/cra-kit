@@ -11,7 +11,8 @@ Latest audit: https://github.com/nigamelastic/cra-kit/blob/main/docs/security-au
 - Content is loaded with `yaml.safe_load`; generated files use `0600`
   permissions.
 - Obligation sources are restricted to official EU hosts.
+- Obligation items are validated at runtime against the documented content
+  shape (`ObligationItem`, mirroring `content/items.schema.json`).
 - Report vulnerabilities **privately**, never in a public issue.
 
-Open low-severity items: runtime schema validation for content, and a real
-maintainer security contact before publication.
+Open low-severity item: a real maintainer security contact before publication.
