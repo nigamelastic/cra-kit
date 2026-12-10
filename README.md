@@ -102,8 +102,9 @@ shows your progress. `sources` lists the official links this kit uses.
 | `cra-kit generate --answers FILE --out DIR [--language LANG] [--content DIR]` | Write the checklist, status file, sources and templates. |
 | `cra-kit status DIR [--json]` | Count item statuses and list items needing review. |
 | `cra-kit sources [--json] [--content DIR]` | Print every official URL used by the kit. |
+| `cra-kit check DIR [--json]` | Check generated documents for the disclaimer and verdict language. |
 
-Exit codes: `0` success, `1` invalid answers, `2` missing local content,
+Exit codes: `0` success, `1` invalid input or a failed check, `2` missing local content,
 `3` an attempted network call (blocked).
 
 ---

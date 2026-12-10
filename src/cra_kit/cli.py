@@ -497,5 +497,61 @@ def sources(
         typer.echo(output)
 
 
+def _document_problems(path: Path) -> list[str]:
+    """Return the safety problems found in one Markdown document."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        _exit_missing(f"We could not read the document: {path}")
+    problems: list[str] = []
+    if DISCLAIMER not in text:
+        problems.append("missing disclaimer")
+    for phrase in check_language(text):
+        problems.append(f"verdict language: {phrase}")
+    return problems
+
+
+@app.command()
+def check(
+    directory: Path,
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Print the findings as JSON for scripts."),
+    ] = False,
+) -> None:
+    """Check a generated folder for missing disclaimers and verdict language."""
+    with _no_network():
+        folder = _require_dir(directory, "output")
+        documents = sorted(folder.glob("*.md"), key=lambda item: item.name)
+        if not documents:
+            _exit_missing(f"No Markdown documents were found in {folder}")
+
+        findings: list[dict[str, str]] = []
+        for path in documents:
+            for problem in _document_problems(path):
+                findings.append({"file": path.name, "problem": problem})
+
+        if json_output:
+            payload = {
+                "directory": str(folder),
+                "files": len(documents),
+                "problems": findings,
+                "disclaimer": DISCLAIMER,
+            }
+            typer.echo(json.dumps(payload, indent=2, ensure_ascii=False))
+        else:
+            typer.echo(DISCLAIMER)
+            typer.echo("")
+            typer.echo(f"Checked {len(documents)} documents in {folder}.")
+            if findings:
+                for finding in findings:
+                    typer.echo(f"- {finding['file']}: {finding['problem']}")
+            else:
+                typer.echo("No missing disclaimers or verdict language found.")
+
+        if findings:
+            raise typer.Exit(code=1)
+
+
 if __name__ == "__main__":  # pragma: no cover
     app()

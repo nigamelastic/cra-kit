@@ -549,3 +549,55 @@ def test_sources_uses_explicit_content(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     assert "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng" in result.output
     _assert_clean(result.output)
+
+
+def test_check_accepts_generated_documents(tmp_path: Path) -> None:
+    runner = CliRunner()
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    out_dir = tmp_path / "out"
+    generated = runner.invoke(
+        app, ["generate", "--answers", str(answers_path), "--out", str(out_dir)]
+    )
+    assert generated.exit_code == 0, generated.output
+    result = runner.invoke(app, ["check", str(out_dir)])
+    assert result.exit_code == 0, result.output
+    assert "No missing disclaimers or verdict language found." in result.output
+    _assert_clean(result.output)
+
+
+def test_check_reports_missing_disclaimer(tmp_path: Path) -> None:
+    (tmp_path / "note.md").write_text("No disclaimer here.", encoding="utf-8")
+    result = CliRunner().invoke(app, ["check", str(tmp_path)])
+    assert result.exit_code == 1
+    assert "missing disclaimer" in result.output
+
+
+def test_check_reports_verdict_language(tmp_path: Path) -> None:
+    (tmp_path / "bad.md").write_text(f"{DISCLAIMER}\n\nYou are compliant.\n")
+    result = CliRunner().invoke(app, ["check", str(tmp_path)])
+    assert result.exit_code == 1
+    assert "verdict language: you are compliant" in result.output
+
+
+def test_check_json_output(tmp_path: Path) -> None:
+    (tmp_path / "bad.md").write_text(f"{DISCLAIMER}\n\nYou are certified.\n")
+    result = CliRunner().invoke(app, ["check", str(tmp_path), "--json"])
+    assert result.exit_code == 1
+    payload = json.loads(result.output)
+    assert payload["files"] == 1
+    assert payload["problems"] == [
+        {"file": "bad.md", "problem": "verdict language: you are certified"}
+    ]
+    assert payload["disclaimer"] == DISCLAIMER
+
+
+def test_check_empty_directory_exits_two(tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["check", str(tmp_path)])
+    assert result.exit_code == 2
+    _assert_clean(result.output)
+
+
+def test_check_missing_directory_exits_two(tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["check", str(tmp_path / "absent")])
+    assert result.exit_code == 2
+    _assert_clean(result.output)

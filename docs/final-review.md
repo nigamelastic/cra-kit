@@ -14,7 +14,7 @@ human sign-off. Content still needs the review recorded in
 | `pytest -q` (no network; socket guard active) | pass (full suite, 604 tests) |
 | Branch coverage on `questionnaire.py` | 100% (required ≥90%) |
 | Branch coverage on `generators.py` | 100% |
-| `cra-kit --help` / `python -m cra_kit.cli --help` | four commands load |
+| `cra-kit --help` / `python -m cra_kit.cli --help` | five commands load |
 | Real fictional run: `assess` → `generate` → `status` | 6 files, 8 filtered items, status edit reflected |
 
 ## §5 non-negotiable rules

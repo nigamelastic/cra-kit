@@ -27,6 +27,11 @@ object each, for example `cra-kit assess --answers answers.yaml --json`.
 English content, with ES, FR and DE translations that still need human review.
 `generate --language es|fr|de` selects one.
 
+**How do I know the generated files are safe to share?**
+Run `cra-kit check DIR` on the generated folder. It reports any Markdown
+document that is missing the disclaimer or contains verdict language, and
+exits non-zero if it finds one.
+
 **Can I use my own obligation content?**
 Yes. `cra-kit generate` and `cra-kit sources` accept `--content DIR` with a
 folder laid out like `content/` (an `obligations/` folder and `sources.md`).
