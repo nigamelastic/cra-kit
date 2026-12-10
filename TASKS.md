@@ -245,3 +245,22 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 - Mixing `--content` with `--language es|fr|de` is a clear error (exit 1).
 
 **Files:** `cli.py`, tests. **Estimate:** 2 h. **Depends on:** T-08, T-11.
+
+---
+
+## T-15 — Check generated documents `[review]`
+
+**Steps**
+1. `cli.check`: scan `*.md` in a folder, with `--json`.
+2. `cli._document_problems`: require the disclaimer and run `check_language`.
+3. `tests/test_cli.py`: clean generated folder, missing disclaimer, verdict
+   language, JSON payload, empty and missing directory.
+
+**Acceptance criteria**
+- A generated folder passes with exit 0.
+- A missing disclaimer or a banned phrase fails with exit 1 and names the file.
+- An empty or missing folder exits 2.
+- The check never declares a document legally valid; it only reports safety
+  problems.
+
+**Files:** `cli.py`, tests. **Estimate:** 2 h. **Depends on:** T-05, T-08.

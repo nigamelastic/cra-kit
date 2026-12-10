@@ -26,6 +26,8 @@ All notable changes to this project are documented here. The format follows
   shape (`ObligationItem`), mirroring `content/items.schema.json`.
 - `generate` and `sources` accept `--content DIR` to use a local content
   folder instead of the bundled English one.
+- `check DIR` scans generated documents for a missing disclaimer or verdict
+  language, with `--json` output.
 - Live interactive diagrams on GitHub Pages.
 - Contributor docs: CONTRIBUTING, CODE OF CONDUCT, SECURITY, GOVERNANCE,
   MAINTAINERS, ADRs, issue and PR templates, Dependabot.
