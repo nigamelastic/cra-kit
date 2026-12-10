@@ -22,5 +22,4 @@ answers.yaml / interactive CLI
 - Generators render approved content; they do not invent it.
 - No network access in normal paths or tests.
 
-Interactive diagrams: `docs/cra-kit-architecture.html` and
-`docs/cra-kit-branching.html` in the repository.
+Interactive diagrams (live): https://nigamelastic.github.io/cra-kit/
