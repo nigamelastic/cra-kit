@@ -207,6 +207,21 @@ def _print_result(result: ApplicabilityResult) -> None:
         typer.echo(f"- {key}: {url}")
 
 
+def _result_json(result: ApplicabilityResult) -> str:
+    """Serialize the result for scripts; source URLs are resolved, not fetched."""
+    payload = {
+        "scope": result.scope.value,
+        "role": result.role.value,
+        "reasons": result.reasons,
+        "sources": [
+            {"key": key, "url": SOURCE_URLS.get(key)} for key in result.sources
+        ],
+        "summary": result.summary,
+        "disclaimer": DISCLAIMER,
+    }
+    return json.dumps(payload, indent=2, ensure_ascii=False)
+
+
 def _is_official_url(value: str) -> bool:
     """True for HTTPS URLs on europa.eu, the only accepted obligation hosts."""
     parsed = urlparse(value)
@@ -254,12 +269,19 @@ def assess(
             help="Read six answers from a local YAML file instead of asking.",
         ),
     ] = None,
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Print the result as JSON for scripts."),
+    ] = False,
 ) -> None:
     """Ask six questions, then print scope guidance and official sources."""
     with _no_network():
         answers = _collect_answers(answers_file)
         result = evaluate(answers)
-        _print_result(result)
+        if json_output:
+            typer.echo(_result_json(result))
+        else:
+            _print_result(result)
 
 
 def _content_paths(language: str) -> tuple[Path, Path]:

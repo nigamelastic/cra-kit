@@ -193,3 +193,20 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 - Tests cover the preference order and the host check.
 
 **Files:** `pyproject.toml`, `cli.py`, tests. **Estimate:** 2 h. **Depends on:** T-08.
+
+---
+
+## T-12 — Machine-readable assess output `[review]`
+
+**Steps**
+1. `cli.assess`: add `--json`.
+2. `cli._result_json`: serialize scope, role, reasons, resolved source URLs,
+   summary and disclaimer.
+3. `tests/test_cli.py`: parse the JSON output and check it stays clean.
+
+**Acceptance criteria**
+- `--json` prints one valid JSON object and no prose around it.
+- Every source key is resolved to its official URL.
+- The disclaimer is included, and the output never contains a verdict.
+
+**Files:** `cli.py`, tests. **Estimate:** 1 h. **Depends on:** T-08.

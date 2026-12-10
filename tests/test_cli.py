@@ -430,3 +430,18 @@ def test_load_obligations_rejects_invalid_applies_when(
         cli._load_obligations(tmp_path)
     assert caught.value.exit_code == 2
     assert "applies_when" in capsys.readouterr().err
+
+
+def test_assess_json_output(tmp_path: Path) -> None:
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    result = CliRunner().invoke(
+        app, ["assess", "--answers", str(answers_path), "--json"]
+    )
+    assert result.exit_code == 0, result.output
+    payload = json.loads(result.output)
+    assert payload["scope"] == "likely_in_scope"
+    assert payload["role"] == "manufacturer"
+    assert payload["reasons"]
+    assert payload["disclaimer"] == DISCLAIMER
+    assert [source["url"] for source in payload["sources"]] == list(_OFFICIAL_URLS)
+    _assert_clean(result.output)
