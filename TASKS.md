@@ -281,3 +281,21 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 - `written` lists exactly the files placed in the output folder.
 
 **Files:** `cli.py`, tests. **Estimate:** 1 h. **Depends on:** T-05, T-08.
+
+---
+
+## T-17 — Explicit templates override `[review]`
+
+**Steps**
+1. `cli._templates_root`: use `--templates DIR` when given, else the bundled
+   folder.
+2. `cli.generate`: accept `--templates` and pass it to `_content_paths`.
+3. `tests/test_cli.py`: custom templates are copied, and a missing override
+   exits 2.
+
+**Acceptance criteria**
+- A local templates folder replaces the bundled one.
+- All three template names are still required.
+- A missing override folder exits 2 with a clear message.
+
+**Files:** `cli.py`, tests. **Estimate:** 1 h. **Depends on:** T-06, T-08.

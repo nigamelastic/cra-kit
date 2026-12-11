@@ -629,3 +629,48 @@ def test_generate_json_output(tmp_path: Path) -> None:
     for name in _GENERATED:
         assert (out_dir / name).is_file()
     _assert_clean(result.output)
+
+
+def test_generate_uses_explicit_templates(tmp_path: Path) -> None:
+    templates = tmp_path / "templates"
+    templates.mkdir()
+    for name in _TEMPLATES:
+        (templates / name).write_text(
+            f"# custom {name}\n\n{DISCLAIMER}\n", encoding="utf-8"
+        )
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    out_dir = tmp_path / "out"
+    result = CliRunner().invoke(
+        app,
+        [
+            "generate",
+            "--answers",
+            str(answers_path),
+            "--out",
+            str(out_dir),
+            "--templates",
+            str(templates),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    copied = (out_dir / "vulnerability-process.md").read_text(encoding="utf-8")
+    assert copied.startswith("# custom vulnerability-process.md")
+    _assert_clean(result.output)
+
+
+def test_generate_missing_templates_override_exits_two(tmp_path: Path) -> None:
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    result = CliRunner().invoke(
+        app,
+        [
+            "generate",
+            "--answers",
+            str(answers_path),
+            "--out",
+            str(tmp_path / "out"),
+            "--templates",
+            str(tmp_path / "absent"),
+        ],
+    )
+    assert result.exit_code == 2
+    _assert_clean(result.output)

@@ -27,6 +27,11 @@ one JSON object each, for example `cra-kit assess --answers answers.yaml --json`
 English content, with ES, FR and DE translations that still need human review.
 `generate --language es|fr|de` selects one.
 
+**Can I use my own templates?**
+Yes. `cra-kit generate --templates DIR` copies your folder's
+`vulnerability-process.md`, `incident-report.md` and `evidence-log.md`
+instead of the bundled ones.
+
 **How do I know the generated files are safe to share?**
 Run `cra-kit check DIR` on the generated folder. It reports any Markdown
 document that is missing the disclaimer or contains verdict language, and

@@ -291,11 +291,22 @@ def _content_root(content_dir: Path | None) -> Path:
     return _require_dir(content_dir, "content")
 
 
-def _content_paths(language: str, content_dir: Path | None = None) -> tuple[Path, Path]:
+def _templates_root(templates_dir: Path | None) -> Path:
+    """Return the templates folder, preferring an explicit local override."""
+    if templates_dir is None:
+        return _resource_dir("templates")
+    return _require_dir(templates_dir, "templates")
+
+
+def _content_paths(
+    language: str,
+    content_dir: Path | None = None,
+    templates_dir: Path | None = None,
+) -> tuple[Path, Path]:
     """Return the obligation and template folders for a language."""
     if language == "en":
         root = _content_root(content_dir)
-        return root / "obligations", _resource_dir("templates")
+        return root / "obligations", _templates_root(templates_dir)
     if content_dir is not None:
         _exit_invalid(
             "--content applies to English content only. Drop it or use --language en."
@@ -303,7 +314,12 @@ def _content_paths(language: str, content_dir: Path | None = None) -> tuple[Path
     language_dir = _require_dir(
         _resource_dir("translations") / language, f"{language} translation"
     )
-    return language_dir / "obligations", language_dir / "templates"
+    templates = (
+        _templates_root(templates_dir)
+        if templates_dir is not None
+        else language_dir / "templates"
+    )
+    return language_dir / "obligations", templates
 
 
 @app.command()
@@ -339,6 +355,13 @@ def generate(
             ),
         ),
     ] = None,
+    templates_dir: Annotated[
+        Path | None,
+        typer.Option(
+            "--templates",
+            help="Use a local templates folder instead of the bundled one.",
+        ),
+    ] = None,
     json_output: Annotated[
         bool,
         typer.Option("--json", help="Print the generation summary as JSON."),
@@ -355,13 +378,15 @@ def generate(
         answers = _load_answers(answers_file)
         result = evaluate(answers)
 
-        obligations_dir, templates_dir = _content_paths(language, content_dir)
+        obligations_dir, resolved_templates = _content_paths(
+            language, content_dir, templates_dir
+        )
         obligations_dir = _require_dir(obligations_dir, "obligations")
         items = _load_obligations(obligations_dir)
-        templates_dir = _require_dir(templates_dir, "templates")
+        resolved_templates = _require_dir(resolved_templates, "templates")
 
         written = write_bundle(result, items, out_dir)
-        _copy_templates(templates_dir, out_dir)
+        _copy_templates(resolved_templates, out_dir)
 
         matching = sum(1 for item in items if item_applies(item, result))
         if json_output:
