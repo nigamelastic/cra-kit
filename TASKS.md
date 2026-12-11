@@ -264,3 +264,20 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
   problems.
 
 **Files:** `cli.py`, tests. **Estimate:** 2 h. **Depends on:** T-05, T-08.
+
+---
+
+## T-16 — Machine-readable generate summary `[review]`
+
+**Steps**
+1. `cli.generate`: add `--json`.
+2. Emit scope, role, language, output folder, written files, matching item
+   count and the disclaimer.
+3. `tests/test_cli.py`: parse the payload and confirm the files exist.
+
+**Acceptance criteria**
+- `--json` prints one valid JSON object and no prose around it.
+- The human-readable summary is unchanged.
+- `written` lists exactly the files placed in the output folder.
+
+**Files:** `cli.py`, tests. **Estimate:** 1 h. **Depends on:** T-05, T-08.

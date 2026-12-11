@@ -601,3 +601,31 @@ def test_check_missing_directory_exits_two(tmp_path: Path) -> None:
     result = CliRunner().invoke(app, ["check", str(tmp_path / "absent")])
     assert result.exit_code == 2
     _assert_clean(result.output)
+
+
+def test_generate_json_output(tmp_path: Path) -> None:
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    out_dir = tmp_path / "out"
+    result = CliRunner().invoke(
+        app,
+        [
+            "generate",
+            "--answers",
+            str(answers_path),
+            "--out",
+            str(out_dir),
+            "--json",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    payload = json.loads(result.output)
+    assert payload["scope"] == "likely_in_scope"
+    assert payload["role"] == "manufacturer"
+    assert payload["language"] == "en"
+    assert payload["out_dir"] == str(out_dir)
+    assert payload["matching_items"] >= 1
+    assert payload["disclaimer"] == DISCLAIMER
+    assert set(payload["written"]) == set(_GENERATED)
+    for name in _GENERATED:
+        assert (out_dir / name).is_file()
+    _assert_clean(result.output)
