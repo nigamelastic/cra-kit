@@ -18,7 +18,8 @@ Interactive diagrams:
 4. `generators.py` filters those items by role and scope, then writes a
    `compliance/` folder containing the checklist, process templates,
    `status.json`, and `sources.md`.
-5. Everything runs on your machine. There are no network calls in normal use.
+5. `report.py` turns a generated folder into one self-contained HTML page.
+6. Everything runs on your machine. There are no network calls in normal use.
 
 ## Rules the diagram encodes
 

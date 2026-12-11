@@ -299,3 +299,25 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 - A missing override folder exits 2 with a clear message.
 
 **Files:** `cli.py`, tests. **Estimate:** 1 h. **Depends on:** T-06, T-08.
+
+---
+
+## T-18 — Static HTML report `[review]`
+
+**Steps**
+1. `report.py`: parse the generated checklist, join it with `status.json`, and
+   refuse mismatched or unsafe input.
+2. Render one self-contained HTML page (inline CSS, no scripts, no external
+   assets) with scope, role, counts, items, evidence paths and sources.
+3. `cli.report`: write it to `DIR/report.html` or `--out FILE`.
+4. Tests: parsing, escaping, HTTPS-only links, missing files, count mismatch,
+   verdict language and the CLI path.
+
+**Acceptance criteria**
+- The page works offline and opens from the filesystem.
+- All text is HTML-escaped; only HTTPS sources become links.
+- A folder with verdict language is refused (exit 2) with a pointer to
+  `cra-kit check`.
+- The report repeats the disclaimer and never gives a compliance verdict.
+
+**Files:** `report.py`, `cli.py`, tests. **Estimate:** 4 h. **Depends on:** T-05, T-08.

@@ -20,6 +20,7 @@ answers.yaml / interactive CLI
 - Content is data (YAML), never embedded in Python logic.
 - The questionnaire never outputs a compliance verdict.
 - Generators render approved content; they do not invent it.
+- `report.py` renders a generated folder as one static HTML page.
 - No network access in normal paths or tests.
 
 Interactive diagrams (live): https://nigamelastic.github.io/cra-kit/

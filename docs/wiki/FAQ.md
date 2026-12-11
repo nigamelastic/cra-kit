@@ -27,6 +27,11 @@ one JSON object each, for example `cra-kit assess --answers answers.yaml --json`
 English content, with ES, FR and DE translations that still need human review.
 `generate --language es|fr|de` selects one.
 
+**Can I get a shareable page?**
+Yes. `cra-kit report DIR` writes `DIR/report.html`: one self-contained
+page with the scope, status counts, checklist items and official sources.
+It works offline and uploads nothing.
+
 **Can I use my own templates?**
 Yes. `cra-kit generate --templates DIR` copies your folder's
 `vulnerability-process.md`, `incident-report.md` and `evidence-log.md`
