@@ -24,7 +24,7 @@ jobs:
       - name: Type check
         run: mypy --strict src
       - name: Dependency audit
-        run: pip-audit
+        run: pip-audit --timeout 60
       - name: Tests with branch coverage and socket guard
         run: pytest
 
