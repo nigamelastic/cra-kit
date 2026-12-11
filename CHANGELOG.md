@@ -28,6 +28,8 @@ All notable changes to this project are documented here. The format follows
   folder instead of the bundled English one.
 - `check DIR` scans generated documents for a missing disclaimer or verdict
   language, with `--json` output.
+- `generate --json` prints the scope, language, written files, matching item
+  count and disclaimer.
 - Live interactive diagrams on GitHub Pages.
 - Contributor docs: CONTRIBUTING, CODE OF CONDUCT, SECURITY, GOVERNANCE,
   MAINTAINERS, ADRs, issue and PR templates, Dependabot.

@@ -339,6 +339,10 @@ def generate(
             ),
         ),
     ] = None,
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Print the generation summary as JSON."),
+    ] = False,
 ) -> None:
     """Write a local checklist, status file, sources and process templates."""
     with _no_network():
@@ -360,6 +364,18 @@ def generate(
         _copy_templates(templates_dir, out_dir)
 
         matching = sum(1 for item in items if item_applies(item, result))
+        if json_output:
+            payload = {
+                "scope": result.scope.value,
+                "role": result.role.value,
+                "language": language,
+                "out_dir": str(out_dir),
+                "written": [path.name for path in written] + list(_TEMPLATE_NAMES),
+                "matching_items": matching,
+                "disclaimer": DISCLAIMER,
+            }
+            typer.echo(json.dumps(payload, indent=2, ensure_ascii=False))
+            return
         typer.echo(DISCLAIMER)
         typer.echo("")
         typer.echo(f"Scope guidance (not a legal verdict): {result.scope.value}")

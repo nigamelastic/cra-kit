@@ -20,8 +20,8 @@ non-commercial activity, with conditions.
 No. It runs entirely on your machine, with no network access.
 
 **Can I use the output in a script?**
-Yes. `assess`, `status` and `sources` accept `--json` and print one JSON
-object each, for example `cra-kit assess --answers answers.yaml --json`.
+Yes. `assess`, `generate`, `status` and `sources` accept `--json` and print
+one JSON object each, for example `cra-kit assess --answers answers.yaml --json`.
 
 **Which languages are supported?**
 English content, with ES, FR and DE translations that still need human review.
