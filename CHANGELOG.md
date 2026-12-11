@@ -30,6 +30,7 @@ All notable changes to this project are documented here. The format follows
   language, with `--json` output.
 - `generate --json` prints the scope, language, written files, matching item
   count and disclaimer.
+- `generate --templates DIR` uses a local templates folder.
 - Live interactive diagrams on GitHub Pages.
 - Contributor docs: CONTRIBUTING, CODE OF CONDUCT, SECURITY, GOVERNANCE,
   MAINTAINERS, ADRs, issue and PR templates, Dependabot.
