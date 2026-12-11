@@ -674,3 +674,39 @@ def test_generate_missing_templates_override_exits_two(tmp_path: Path) -> None:
     )
     assert result.exit_code == 2
     _assert_clean(result.output)
+
+
+def test_report_writes_html(tmp_path: Path) -> None:
+    runner = CliRunner()
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    out_dir = tmp_path / "out"
+    generated = runner.invoke(
+        app, ["generate", "--answers", str(answers_path), "--out", str(out_dir)]
+    )
+    assert generated.exit_code == 0, generated.output
+    result = runner.invoke(app, ["report", str(out_dir)])
+    assert result.exit_code == 0, result.output
+    page = (out_dir / "report.html").read_text(encoding="utf-8")
+    assert page.startswith("<!doctype html>")
+    assert DISCLAIMER in page
+    assert "cra-kit scope report" in page
+    _assert_clean(result.output)
+
+
+def test_report_out_option_creates_parents(tmp_path: Path) -> None:
+    runner = CliRunner()
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    out_dir = tmp_path / "out"
+    runner.invoke(
+        app, ["generate", "--answers", str(answers_path), "--out", str(out_dir)]
+    )
+    destination = tmp_path / "pages" / "report.html"
+    result = runner.invoke(app, ["report", str(out_dir), "--out", str(destination)])
+    assert result.exit_code == 0, result.output
+    assert destination.is_file()
+
+
+def test_report_missing_folder_exits_two(tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["report", str(tmp_path / "absent")])
+    assert result.exit_code == 2
+    _assert_clean(result.output)

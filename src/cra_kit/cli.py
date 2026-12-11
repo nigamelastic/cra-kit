@@ -25,6 +25,7 @@ from cra_kit.constants import DISCLAIMER, check_language
 from cra_kit.generators import item_applies, load_items, write_bundle
 from cra_kit.models import Answers, ApplicabilityResult, ObligationItem
 from cra_kit.questionnaire import SOURCE_URLS, evaluate
+from cra_kit.report import ReportError, read_report, render_report
 
 app = typer.Typer(
     name="cra-kit",
@@ -592,6 +593,35 @@ def check(
 
         if findings:
             raise typer.Exit(code=1)
+
+
+@app.command()
+def report(
+    directory: Path,
+    out_file: Annotated[
+        Path | None,
+        typer.Option(
+            "--out",
+            help="Where to write the HTML report. Defaults to DIR/report.html.",
+        ),
+    ] = None,
+) -> None:
+    """Write a static HTML report for a generated folder."""
+    with _no_network():
+        folder = _require_dir(directory, "output")
+        destination = out_file if out_file is not None else folder / "report.html"
+        try:
+            document = render_report(read_report(folder))
+        except ReportError as error:
+            _exit_missing(str(error))
+        try:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(document, encoding="utf-8")
+        except OSError:
+            _exit_missing(f"We could not write the report: {destination}")
+        with suppress(OSError):
+            destination.chmod(0o600)
+        typer.echo(f"Wrote {destination}")
 
 
 if __name__ == "__main__":  # pragma: no cover
