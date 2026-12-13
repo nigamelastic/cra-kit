@@ -8,6 +8,7 @@ scan, `pip-audit`, and test/CI configuration review.
 
 This audit is an internal engineering review. It is not a third-party
 penetration test or certification. Re-run it when dependencies or code change.
+The broader 2026-12-13 review is in [audit-2026-12-13.md](audit-2026-12-13.md).
 
 ## Summary
 

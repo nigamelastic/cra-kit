@@ -187,7 +187,8 @@ questionnaire and generators.
 
 cra-kit has no server, no accounts and no network calls. Please report security
 issues privately as described in [SECURITY.md](SECURITY.md). The latest audit is
-in [docs/security-audit.md](docs/security-audit.md).
+in [docs/security-audit.md](docs/security-audit.md); the latest complete
+repository audit is in [docs/audit-2026-12-13.md](docs/audit-2026-12-13.md).
 
 ## Contributing
 
