@@ -77,6 +77,7 @@ def test_render_report_escapes_text_and_links_only_https(tmp_path: Path) -> None
     assert '<a href="http://example.invalid' not in page
     assert "http://example.invalid/not-https" in page
     assert "Plain one." in page
+    assert "Use at your own risk." in page
 
 
 @pytest.mark.parametrize("missing", ["checklist.md", "status.json"])
