@@ -55,5 +55,8 @@ jobs:
           /tmp/wheel-venv/bin/cra-kit assess --answers answers.yaml
           /tmp/wheel-venv/bin/cra-kit generate --answers answers.yaml --out /tmp/compliance
           /tmp/wheel-venv/bin/cra-kit status /tmp/compliance
+          /tmp/wheel-venv/bin/cra-kit check /tmp/compliance
+          /tmp/wheel-venv/bin/cra-kit report /tmp/compliance
           test -f /tmp/compliance/checklist.md
           test -f /tmp/compliance/vulnerability-process.md
+          test -f /tmp/compliance/report.html
