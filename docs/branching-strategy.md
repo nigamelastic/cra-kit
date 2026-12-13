@@ -24,7 +24,7 @@ has been reviewed, and it merges straight into `main`.
 | Prefix | Use |
 |---|---|
 | `task/T-0X-short-name` | A card from [TASKS.md](../TASKS.md) (required for roadmap work) |
-| `feat/short-name` | A new capability without a task card yet |
+| `feature/short-name` | A new capability without a task card yet |
 | `fix/short-name` | A bug fix |
 | `content/short-name` | Obligation, template or translation content |
 | `docs/short-name` | Documentation only |
@@ -36,7 +36,7 @@ has been reviewed, and it merges straight into `main`.
 - Every branch opens a PR **into `main`**.
 - Every PR runs the automated checks in `.github/workflows/` (lint, format,
   strict typing, tests with branch coverage, and a socket guard). The required
-  check on `main` is `checks`.
+  checks on `main` are `checks` and `wheel`.
 - Squash merge is the default, so `main` has one commit per change. Delete the
   branch after merging.
 - A release is a tag on `main`, not a separate branch.
@@ -53,6 +53,6 @@ fix: return exit code 2 when content is missing
 
 ## Protected branch
 
-`main` requires a pull request and a passing `checks` run. No direct pushes, no
+`main` requires a pull request and passing `checks` and `wheel` runs. No direct pushes, no
 force pushes. Maintainers can bypass in an emergency, and the reason must be
 recorded in an issue or ADR afterwards.

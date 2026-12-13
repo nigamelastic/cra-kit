@@ -23,15 +23,15 @@ This is a small, maintainer-led project with an open contribution process.
 
 Sustained, high-quality contributions (code, content, review, or triage) are
 the path. A maintainer nominates someone in an issue; existing maintainers
-decide by lazy consensus. Roles are listed in [MAINTAINERS.md](../MAINTAINERS.md).
+decide by lazy consensus. Roles are listed in [MAINTAINERS.md](MAINTAINERS.md).
 
 ## What is out of scope for consensus
 
 The project's safety rules are not up for a vote: no legal advice, no verdict
 language, official sources only, local-only operation. A proposal that would
-change these is closed with a pointer to [AGENTS.md](../AGENTS.md).
+change these is closed with a pointer to [AGENTS.md](AGENTS.md).
 
 ## Security
 
-Private reports go through [SECURITY.md](../SECURITY.md). Maintainers
+Private reports go through [SECURITY.md](SECURITY.md). Maintainers
 coordinate a fix and a coordinated disclosure date.

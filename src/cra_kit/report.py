@@ -232,10 +232,11 @@ _STYLE = """
   --muted: #5b6675;
   --border: #dfe3e8;
   --accent: #1f6feb;
+  --pill-ink: #fff;
   --todo: #5b6675;
   --in_progress: #9a6700;
   --done: #1a7f37;
-  --not_applicable: #6e7781;
+  --not_applicable: #57606a;
   --needs_review: #bc4c00;
   --unknown: #82071e;
 }
@@ -247,6 +248,7 @@ _STYLE = """
     --muted: #9da7b3;
     --border: #30363d;
     --accent: #58a6ff;
+    --pill-ink: #0d1117;
     --todo: #9da7b3;
     --in_progress: #d29922;
     --done: #3fb950;
@@ -299,7 +301,7 @@ h2 { font-size: 1.1rem; margin: 0; }
   padding: .1rem .6rem;
   font-size: .78rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--pill-ink);
   background: var(--todo);
 }
 .pill.in_progress { background: var(--in_progress); }

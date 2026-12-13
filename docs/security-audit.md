@@ -13,7 +13,8 @@ penetration test or certification. Re-run it when dependencies or code change.
 
 No high or medium severity issues were found in the application code. The
 project has no server, no accounts, no network calls, and no data collection.
-Five low/informational items remain; they are listed with recommendations.
+Three items were fixed during the audit; two informational notes remain.
+Every finding is listed with its status.
 
 ## What was checked
 
@@ -73,12 +74,15 @@ to exfiltrate, but do not treat it as a security boundary.
 **Recommendation:** keep it as a safety net; do not rely on it against
 malicious code.
 
-### 5. Informational: `SECURITY.md` has no real contact yet
+### 5. Informational: `SECURITY.md` had no real contact
 
-The private disclosure path is a placeholder until a maintainer address or
-GitHub Security Advisory link is added.
+The private disclosure path was a placeholder.
 
-**Recommendation:** fill it in before publishing the repository.
+**Recommendation:** add a maintainer address or GitHub Security Advisory link.
+**Status:** fixed - GitHub private vulnerability reporting is enabled and
+`SECURITY.md` points to
+https://github.com/nigamelastic/cra-kit/security/advisories/new. Replace it
+with a monitored email if the maintainer prefers.
 
 ## Positive controls kept for contributors
 

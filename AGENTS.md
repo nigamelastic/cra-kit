@@ -109,6 +109,8 @@ cra-kit --help
 | T-09 | ES/FR/DE translations (one per task claim) | `translations/` |
 | T-10 | Docs, human review checklist, pilot | README, `docs/` |
 
+Later cards (T-11 and up) are added to `TASKS.md` as work is scoped.
+
 ---
 
 ## 8. Stop conditions

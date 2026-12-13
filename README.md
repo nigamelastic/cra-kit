@@ -41,6 +41,8 @@ official text. Sources are recorded in [content/sources.md](content/sources.md).
 - Generates a checklist of obligations relevant to your role.
 - Generates vulnerability-handling and incident-report templates.
 - Writes a machine-readable `status.json` so progress is visible.
+- Checks its own output for a missing disclaimer or verdict language.
+- Renders a static, self-contained HTML report you can share.
 - Links every obligation to an official EU source.
 - Starts in English; ES, FR and DE translations are included and need human
   review.
@@ -78,7 +80,8 @@ substantial_modification: false
 non_commercial: false
 ```
 
-Run the four local commands:
+Run the local commands (add `check ./compliance` and `report ./compliance`
+to verify and share the result):
 
 ```bash
 cra-kit assess --answers answers.yaml
@@ -145,7 +148,7 @@ More detail is in [docs/architecture.md](docs/architecture.md).
 ## Project structure
 
 ```
-src/cra_kit/        Python package: models, questionnaire, generators, CLI
+src/cra_kit/        Python package: models, questionnaire, generators, report, CLI
 content/            Obligation YAML, JSON schema and the official source ledger
 templates/          Vulnerability process, incident report, evidence log
 translations/       English glossary plus ES/FR/DE translations

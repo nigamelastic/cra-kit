@@ -48,13 +48,13 @@ human sign-off. Content still needs the review recorded in
    `translations/de/review.md`. Confirm legal meaning is preserved.
 3. Complete `docs/pilot-notes.md` with a real small-organization tester. No pilot
    has happened yet; the file is a blank template.
-4. Add a maintainer security contact to `SECURITY.md` before publication.
+4. ~~Add a maintainer security contact to `SECURITY.md`.~~ Done: GitHub
+   private vulnerability reporting is enabled and linked.
 5. The `--language` option for `generate` is implemented (`en`, `es`, `fr`,
    `de`). Questionnaire output remains English. Translations still need sign-off.
-6. Address the remaining low-severity item in
-   [security-audit.md](security-audit.md): a real security contact. Runtime
-   content validation is done (`ObligationItem`). CI action pinning and
-   dependency upper bounds are done.
+6. The remaining [security-audit.md](security-audit.md) notes are
+   informational. Runtime content validation, CI action pinning, dependency
+   upper bounds and the private reporting channel are done.
 
 All three translations (ES/FR/DE) are merged into `main` with item
 IDs and source URLs identical to English. Their review files remain unsigned.

@@ -11,9 +11,12 @@ Development builds only. There is no released stable version yet.
 
 Please report potential vulnerabilities **privately**, not in a public issue.
 
-> **Before publishing this project:** add the maintainer contact method here
-> (for example, a GitHub Security Advisory link or a monitored email address).
-> No contact address is invented in this template.
+Report it through GitHub's private vulnerability reporting:
+https://github.com/nigamelastic/cra-kit/security/advisories/new
+
+A maintainer will respond in the advisory thread. If the form is unavailable,
+open a minimal public issue asking for a private channel; do not include
+details of the vulnerability there.
 
 Include:
 
