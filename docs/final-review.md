@@ -11,11 +11,11 @@ human sign-off. Content still needs the review recorded in
 | `ruff check src tests` | pass |
 | `ruff format --check src tests` | pass |
 | `mypy --strict src` | pass |
-| `pytest -q` (no network; socket guard active) | pass (full suite, 604 tests) |
+| `pytest -q` (no network; socket guard active) | pass (full suite, 629 tests) |
 | Branch coverage on `questionnaire.py` | 100% (required ≥90%) |
 | Branch coverage on `generators.py` | 100% |
-| `cra-kit --help` / `python -m cra_kit.cli --help` | five commands load |
-| Real fictional run: `assess` → `generate` → `status` | 6 files, 8 filtered items, status edit reflected |
+| `cra-kit --help` / `python -m cra_kit.cli --help` | six commands load |
+| Real fictional run: `assess` → `generate` → `status` → `check` → `report` | 6 files, 8 filtered items, status edit reflected, HTML report written |
 
 ## §5 non-negotiable rules
 
