@@ -15,4 +15,4 @@ Latest audit: https://github.com/nigamelastic/cra-kit/blob/main/docs/security-au
   shape (`ObligationItem`, mirroring `content/items.schema.json`).
 - Report vulnerabilities **privately**, never in a public issue.
 
-Open low-severity item: a real maintainer security contact before publication.
+Private reporting: https://github.com/nigamelastic/cra-kit/security/advisories/new

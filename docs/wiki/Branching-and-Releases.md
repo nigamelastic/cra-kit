@@ -10,8 +10,9 @@ fix/* ──┘
 
 - `main` is the only long-lived branch and the default branch. PR only.
 - Every change uses a short-lived branch and a PR into `main`.
-- Every PR must pass the required `checks` workflow (lint, format, strict
-  typing, tests with branch coverage and a socket guard).
+- Every PR must pass the required `checks` and `wheel` workflows: lint,
+  format, strict typing, tests with branch coverage and a socket guard, plus
+  the installed-wheel smoke test.
 - Squash merge; delete the branch after merging.
 - Releases are tags on `main`, following Semantic Versioning and Keep a
   Changelog. See

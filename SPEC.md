@@ -43,7 +43,7 @@ answers.yaml / interactive CLI
    [generators.py] → compliance/
                       ├── checklist.md
                       ├── vulnerability-process.md
-                      ├── incident-report-template.md
+                      ├── incident-report.md
                       ├── status.json
                       └── sources.md
 ```
@@ -115,7 +115,7 @@ Allowed statuses: `todo`, `in_progress`, `done`, `not_applicable`, `needs_review
 
 ## 8. Banned language (tested)
 
-The tool must never output: "you are compliant", "you are certified", "guaranteed compliant", "no legal advice needed", "legally exempt". This list lives in `tests/test_language.py` and must be updated if new phrasing appears.
+The tool must never output: "you are compliant", "you are certified", "guaranteed compliant", "no legal advice needed", "legally exempt". This list lives in `constants.py` (`BANNED_PHRASES`) and must be updated if new phrasing appears.
 
 Every generated Markdown file starts with the disclaimer from AGENTS.md §5.
 
@@ -130,8 +130,11 @@ Every generated Markdown file starts with the disclaimer from AGENTS.md §5.
 | `cra-kit generate --answers FILE --out DIR` | Generate compliance folder |
 | `cra-kit status DIR` | Show progress from `status.json` |
 | `cra-kit sources` | List all official source URLs used |
+| `cra-kit check DIR` | Check generated documents for the disclaimer and verdict language |
+| `cra-kit report DIR` | Write a static HTML report for a generated folder |
+| `--json` | Machine-readable output on `assess`, `generate`, `status`, `sources` and `check` |
 
-Exit codes: 0 success, 1 invalid answers, 2 missing content item, 3 attempted network call.
+Exit codes: 0 success, 1 invalid input or failed check, 2 missing content item, 3 attempted network call.
 
 ---
 
@@ -159,4 +162,4 @@ Exit codes: 0 success, 1 invalid answers, 2 missing content item, 3 attempted ne
 
 ## 12. Dependencies
 
-None required. The `triage-bridge` and `sbom-lite` projects can later feed evidence into `status.json` via explicit user action, never automatically.
+Runtime: `typer`, `pydantic` v2 and `PyYAML`, with upper bounds. Development extras are listed in `pyproject.toml`. The `triage-bridge` and `sbom-lite` projects can later feed evidence into `status.json` via explicit user action, never automatically.
