@@ -412,6 +412,7 @@ def render_report(report: Report) -> str:
 
       <footer>
         <p>This page was generated on your machine. Nothing was uploaded.</p>
+        <p>Provided as-is, without warranty. Use at your own risk.</p>
         <p>Verify current status in the official text.</p>
       </footer>
     </main>

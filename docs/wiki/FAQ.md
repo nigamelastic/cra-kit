@@ -1,5 +1,11 @@
 # FAQ
 
+**Is it legal to use?**
+Yes, it is open source: Apache-2.0 for code and CC-BY-4.0 for content. It is
+provided as-is, without warranty, so use it at your own risk. It gives
+general information, not legal advice; ask a qualified professional about
+your situation.
+
 **Is this legal advice?**
 No. It is guidance. Verify with official sources and, if needed, a qualified
 professional. The tool never says you are compliant or exempt.

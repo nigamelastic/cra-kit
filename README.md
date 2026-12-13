@@ -196,6 +196,30 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). Content
 contributions need an official source link **and** a human reviewer. Everyone
 participating agrees to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
+## Legal notice and risk
+
+cra-kit is an open-source project, not a law firm. It gives general
+information about the CRA and does not provide legal advice, legal
+representation, certification or an audit. Nothing it produces is a legal
+opinion about you or your product.
+
+The code and content are provided **"as is"**, without warranties or
+conditions of any kind, express or implied, including merchantability,
+fitness for a particular purpose and non-infringement. **Use it at your own
+risk.** To the extent permitted by law, the authors and contributors are not
+liable for any claim, damage or other liability arising from your use of the
+tool or reliance on its output.
+
+The licenses contain the binding warranty and liability terms:
+
+- Code: Apache-2.0, sections 7 and 8 ([LICENSE](LICENSE)).
+- Content: CC-BY-4.0 ([LICENSE-CONTENT](LICENSE-CONTENT)).
+
+Always check the current rules in the
+[official text](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng) and ask a
+qualified professional about your situation. This notice is general
+information, not legal advice.
+
 ## License
 
 Code: [Apache-2.0](LICENSE). Content: [CC-BY-4.0](LICENSE-CONTENT) with

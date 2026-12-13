@@ -14,6 +14,12 @@ The tool cannot know your specific situation. It does not replace a lawyer,
 a notified body, or an authority. It never says that you are compliant,
 certified, or exempt.
 
+## No warranty
+
+The code and content are provided **"as is"**, without warranties of any
+kind. **Use them at your own risk.** The licenses (Apache-2.0 for code,
+CC-BY-4.0 for content) contain the binding warranty and liability terms.
+
 ## It does not decide applicability for you
 
 The questionnaire returns one of three answers:
