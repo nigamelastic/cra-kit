@@ -40,7 +40,8 @@ All notable changes to this project are documented here. The format follows
 ### Security
 
 - No network access, no data collection; generated files use `0o600`.
-- First internal audit recorded in `docs/security-audit.md`.
+- Internal audits recorded in `docs/security-audit.md` and
+  `docs/audit-2026-12-13.md`.
 
 ## [0.1.0] - TBD
 
