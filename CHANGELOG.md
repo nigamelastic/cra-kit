@@ -33,6 +33,7 @@ All notable changes to this project are documented here. The format follows
 - `generate --templates DIR` uses a local templates folder.
 - `report DIR` writes a static, self-contained HTML page with the scope,
   status counts, every checklist item and its official sources.
+- `--version` flag on the CLI.
 - Live interactive diagrams on GitHub Pages.
 - Contributor docs: CONTRIBUTING, CODE OF CONDUCT, SECURITY, GOVERNANCE,
   MAINTAINERS, ADRs, issue and PR templates, Dependabot.

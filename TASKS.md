@@ -321,3 +321,20 @@ Claim one card. **No legal advice, no verdict language, every obligation sourced
 - The report repeats the disclaimer and never gives a compliance verdict.
 
 **Files:** `report.py`, `cli.py`, tests. **Estimate:** 4 h. **Depends on:** T-05, T-08.
+
+---
+
+## T-19 — Version flag `[review]`
+
+**Steps**
+1. `cli._version`: read the installed package version, with a source-tree
+   fallback.
+2. `cli._main`: add `--version` and exit after printing it.
+3. `tests/test_cli.py`: check the option and the fallback.
+
+**Acceptance criteria**
+- `cra-kit --version` prints `cra-kit <version>` and exits 0.
+- Running without arguments still shows help.
+- No network or file access beyond package metadata.
+
+**Files:** `cli.py`, tests. **Estimate:** 30 min. **Depends on:** T-08.

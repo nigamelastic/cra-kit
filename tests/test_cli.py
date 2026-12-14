@@ -830,3 +830,19 @@ def test_report_write_failure_exits_two(tmp_path: Path) -> None:
         app, ["report", str(out_dir), "--out", str(blocker / "report.html")]
     )
     assert result.exit_code == 2
+
+
+def test_version_option() -> None:
+    result = CliRunner().invoke(app, ["--version"])
+    assert result.exit_code == 0, result.output
+    assert result.output.strip() == f"cra-kit {cli._version()}"
+
+
+def test_version_falls_back_without_installed_metadata(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def missing(_name: str) -> str:
+        raise cli.PackageNotFoundError("cra-kit")
+
+    monkeypatch.setattr(cli, "version", missing)
+    assert cli._version() == "0.0.0-dev"

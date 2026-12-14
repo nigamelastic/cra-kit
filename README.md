@@ -108,6 +108,8 @@ shows your progress. `sources` lists the official links this kit uses.
 | `cra-kit check DIR [--json]` | Check generated documents for the disclaimer and verdict language. |
 | `cra-kit report DIR [--out FILE]` | Write a static HTML report for a generated folder. |
 
+`cra-kit --version` prints the installed version.
+
 Exit codes: `0` success, `1` invalid input or a failed check, `2` missing local content,
 `3` an attempted network call (blocked).
 
