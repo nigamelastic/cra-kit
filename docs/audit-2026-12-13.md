@@ -51,7 +51,7 @@ stale documentation; all are fixed except the human-only gates.
 | 10 | Docs | README structure omitted `report.py`; the changelog command list was incomplete | fixed |
 | 11 | GitHub | Homepage unset; vulnerability alerts, Dependabot security updates and private reporting disabled | fixed |
 | 12 | Git | Two merged Dependabot branches left on the remote | deleted |
-| 13 | GitHub | Pages deployment was queued for minutes and then failed with "Deployment failed, try again later"; the build job succeeded and the live site stayed at HTTP 200 | GitHub-side infrastructure, not repository content |
+| 13 | GitHub | Pages deployment was queued for minutes and then failed with "Deployment failed, try again later"; the build job succeeded and the live site stayed at HTTP 200 | GitHub-side infrastructure; resolved on the next deployment (Pages now reports `built`) |
 
 ## What is healthy
 
@@ -80,11 +80,11 @@ stale documentation; all are fixed except the human-only gates.
    restore them. The tool has no data to exfiltrate and makes no network calls.
 2. **Error-path coverage.** `cli.py` and `report.py` are at 93%; the uncovered
    lines are mostly unreadable-file and malformed-input branches.
-3. **Pages deployment is failing on GitHub's side.** On 2026-12-13 the Pages
-   build job succeeded, but the deploy job sat in `deployment_queued` and then
-   failed with "Deployment failed, try again later" (also on retry). The live
-   site kept serving the last successful deployment at HTTP 200. Nothing in the
-   repository can fix a Pages backend failure; retry the deployment later.
+3. **Pages deployment failed temporarily.** On 2026-12-13 the Pages deploy
+   job sat in `deployment_queued` and then failed with "Deployment failed, try
+   again later" (also on retry), while the build job and the live site (HTTP
+   200) were fine. The next deployment succeeded and the Pages API now reports
+   `built`. Nothing in the repository needed to change.
 4. **Version 0.1.0 is not released.** There is no tag yet; `CHANGELOG.md`
    marks it `TBD`.
 
