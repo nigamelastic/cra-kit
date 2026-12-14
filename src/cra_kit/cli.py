@@ -12,6 +12,7 @@ import shutil
 import socket
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Annotated, NoReturn
 from unittest.mock import patch
@@ -33,6 +34,28 @@ app = typer.Typer(
     add_completion=False,
     no_args_is_help=True,
 )
+
+
+def _version() -> str:
+    """Return the installed version, or a source-tree fallback."""
+    try:
+        return version("cra-kit")
+    except PackageNotFoundError:
+        return "0.0.0-dev"
+
+
+@app.callback(invoke_without_command=True)
+def _main(
+    show_version: Annotated[
+        bool,
+        typer.Option("--version", help="Show the cra-kit version and exit."),
+    ] = False,
+) -> None:
+    """Plain-language CRA scope guidance. Everything runs locally."""
+    if show_version:
+        typer.echo(f"cra-kit {_version()}")
+        raise typer.Exit()
+
 
 _FIELD_QUESTIONS: tuple[tuple[str, str], ...] = (
     (

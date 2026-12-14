@@ -29,6 +29,9 @@ No. It runs entirely on your machine, with no network access.
 Yes. `assess`, `generate`, `status` and `sources` accept `--json` and print
 one JSON object each, for example `cra-kit assess --answers answers.yaml --json`.
 
+**Which version do I have?**
+Run `cra-kit --version`.
+
 **Which languages are supported?**
 English content, with ES, FR and DE translations that still need human review.
 `generate --language es|fr|de` selects one.
