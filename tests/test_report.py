@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from cra_kit.constants import DISCLAIMER
-from cra_kit.report import ReportError, read_report, render_report
+from cra_kit.report import Report, ReportError, ReportItem, read_report, render_report
 
 _CHECKLIST = f"""{DISCLAIMER}
 
@@ -111,4 +111,92 @@ def test_read_report_rejects_bad_json(tmp_path: Path) -> None:
     _write_folder(tmp_path)
     (tmp_path / "status.json").write_text("{", encoding="utf-8")
     with pytest.raises(ReportError, match="not valid JSON"):
+        read_report(tmp_path)
+
+
+def test_source_urls_skips_empty_urls() -> None:
+    report = Report(
+        generated_at="",
+        scope="likely_in_scope",
+        role="manufacturer",
+        items=[
+            ReportItem(
+                identifier="a-01",
+                title="No source",
+                plain="Plain.",
+                action="Act.",
+                source_url="",
+                status="todo",
+                evidence_path=None,
+            ),
+            ReportItem(
+                identifier="a-02",
+                title="With source",
+                plain="Plain.",
+                action="Act.",
+                source_url="https://europa.eu/",
+                status="todo",
+                evidence_path=None,
+            ),
+        ],
+    )
+    assert report.source_urls() == ["https://europa.eu/"]
+
+
+def test_read_report_rejects_an_unreadable_status_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _write_folder(tmp_path)
+    original = Path.read_text
+
+    def failing(path: Path, *args: object, **kwargs: object) -> str:
+        if path.name == "status.json":
+            raise PermissionError("denied")
+        return original(path, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(Path, "read_text", failing)
+    with pytest.raises(ReportError, match="could not read"):
+        read_report(tmp_path)
+
+
+def test_parse_keeps_the_first_action_and_source(tmp_path: Path) -> None:
+    checklist = f"""{DISCLAIMER}
+
+## 1. One item
+
+Plain text.
+
+- [ ] First action.
+- [ ] Second action.
+
+Source: https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng
+Source: https://data.europa.eu/
+"""
+    (tmp_path / "checklist.md").write_text(checklist, encoding="utf-8")
+    (tmp_path / "status.json").write_text(
+        json.dumps({"items": [{"id": "a-01", "status": "todo"}]}), encoding="utf-8"
+    )
+    report = read_report(tmp_path)
+    assert report.items[0].action == "First action."
+    assert (
+        report.items[0].source_url
+        == "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+    )
+
+
+@pytest.mark.parametrize(
+    "document",
+    ["[]", '{"items": "not a list"}', '{"items": [1]}'],
+)
+def test_read_report_rejects_bad_status_shapes(tmp_path: Path, document: str) -> None:
+    _write_folder(tmp_path)
+    (tmp_path / "status.json").write_text(document, encoding="utf-8")
+    with pytest.raises(ReportError):
+        read_report(tmp_path)
+
+
+def test_read_report_rejects_an_empty_checklist(tmp_path: Path) -> None:
+    _write_folder(tmp_path)
+    (tmp_path / "checklist.md").write_text("No sections here.\n", encoding="utf-8")
+    with pytest.raises(ReportError, match="No checklist items"):
         read_report(tmp_path)

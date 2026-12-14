@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import typer
 import yaml
 from typer.testing import CliRunner
 
@@ -396,8 +397,6 @@ def test_resource_dir_uses_working_directory_last(
 
 
 def test_load_obligations_rejects_unofficial_source(tmp_path: Path) -> None:
-    import typer
-
     item = {
         "id": "bad-01",
         "title": "Bad",
@@ -415,8 +414,6 @@ def test_load_obligations_rejects_unofficial_source(tmp_path: Path) -> None:
 def test_load_obligations_rejects_invalid_applies_when(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    import typer
-
     item = {
         "id": "bad-02",
         "title": "Bad",
@@ -710,3 +707,126 @@ def test_report_missing_folder_exits_two(tmp_path: Path) -> None:
     result = CliRunner().invoke(app, ["report", str(tmp_path / "absent")])
     assert result.exit_code == 2
     _assert_clean(result.output)
+
+
+def test_resource_dir_missing_exits_two(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cli, "_resource_roots", lambda _name: [tmp_path / "absent"])
+    with pytest.raises(typer.Exit) as caught:
+        cli._resource_dir("content")
+    assert caught.value.exit_code == 2
+
+
+def test_interactive_prompt_rejects_a_non_string(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(cli.typer, "prompt", lambda *_args, **_kwargs: 5)
+    with pytest.raises(typer.Exit) as caught:
+        cli._collect_answers(None)
+    assert caught.value.exit_code == 1
+
+
+def test_assess_handles_a_source_without_a_url(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    monkeypatch.setattr(cli, "SOURCE_URLS", {})
+    result = CliRunner().invoke(app, ["assess", "--answers", str(answers_path)])
+    assert result.exit_code == 0, result.output
+    assert "no local URL found" in result.output
+
+
+def test_load_obligations_empty_directory_exits_two(tmp_path: Path) -> None:
+    with pytest.raises(typer.Exit) as caught:
+        cli._load_obligations(tmp_path)
+    assert caught.value.exit_code == 2
+
+
+def test_load_obligations_rechecks_the_parsed_host(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    item = {
+        "id": "ok-01",
+        "title": "Ok",
+        "plain": "Fine.",
+        "action": "Do it.",
+        "source_url": "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng",
+        "applies_when": {"role": ["manufacturer"], "scope": ["likely_in_scope"]},
+    }
+    (tmp_path / "ok.yaml").write_text(yaml.safe_dump([item]), encoding="utf-8")
+    monkeypatch.setattr(cli, "_is_official_url", lambda _url: False)
+    with pytest.raises(typer.Exit) as caught:
+        cli._load_obligations(tmp_path)
+    assert caught.value.exit_code == 2
+
+
+def test_status_without_a_status_file_exits_two(tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["status", str(tmp_path)])
+    assert result.exit_code == 2
+
+
+def test_status_bad_item_exits_two(tmp_path: Path) -> None:
+    (tmp_path / "status.json").write_text('{"items": [1]}', encoding="utf-8")
+    result = CliRunner().invoke(app, ["status", str(tmp_path)])
+    assert result.exit_code == 2
+
+
+def test_status_reports_no_review_items(tmp_path: Path) -> None:
+    data = {"items": [{"id": "a-01", "status": "done"}]}
+    (tmp_path / "status.json").write_text(json.dumps(data), encoding="utf-8")
+    result = CliRunner().invoke(app, ["status", str(tmp_path)])
+    assert result.exit_code == 0, result.output
+    assert "Items needing review: none." in result.output
+
+
+def test_sources_deduplicates_ledger_urls(tmp_path: Path) -> None:
+    content = _write_content(tmp_path / "content")
+    url = "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng"
+    (content / "sources.md").write_text(f"{url}\n{url}\n", encoding="utf-8")
+    result = CliRunner().invoke(app, ["sources", "--content", str(content)])
+    assert result.exit_code == 0, result.output
+    assert result.output.count(url) == 1
+
+
+def test_sources_adds_obligation_urls_missing_from_the_ledger(tmp_path: Path) -> None:
+    content = _write_content(tmp_path / "content")
+    (content / "sources.md").write_text("No links here.\n", encoding="utf-8")
+    result = CliRunner().invoke(app, ["sources", "--content", str(content)])
+    assert result.exit_code == 0, result.output
+    assert "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng" in result.output
+
+
+def test_sources_rejects_banned_language(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(cli, "check_language", lambda _text: ["banned"])
+    result = CliRunner().invoke(app, ["sources"])
+    assert result.exit_code == 2
+
+
+def test_check_unreadable_document_exits_two(tmp_path: Path) -> None:
+    (tmp_path / "trap.md").mkdir()
+    result = CliRunner().invoke(app, ["check", str(tmp_path)])
+    assert result.exit_code == 2
+
+
+def test_report_rejects_a_bad_status_file(tmp_path: Path) -> None:
+    (tmp_path / "checklist.md").write_text(DISCLAIMER, encoding="utf-8")
+    (tmp_path / "status.json").write_text("{", encoding="utf-8")
+    result = CliRunner().invoke(app, ["report", str(tmp_path)])
+    assert result.exit_code == 2
+
+
+def test_report_write_failure_exits_two(tmp_path: Path) -> None:
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    out_dir = tmp_path / "out"
+    CliRunner().invoke(
+        app, ["generate", "--answers", str(answers_path), "--out", str(out_dir)]
+    )
+    blocker = tmp_path / "blocked"
+    blocker.write_text("not a folder", encoding="utf-8")
+    result = CliRunner().invoke(
+        app, ["report", str(out_dir), "--out", str(blocker / "report.html")]
+    )
+    assert result.exit_code == 2

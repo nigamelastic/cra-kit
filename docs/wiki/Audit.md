@@ -21,8 +21,8 @@ stale documentation; all are fixed except the human-only gates.
 
 | Check | Result |
 |---|---|
-| `pytest` | 629 passed, no network |
-| Branch coverage | 95% total; 100% on `questionnaire.py`, `generators.py`, `models.py`, `constants.py`; 93% on `cli.py` and `report.py` (error paths partly uncovered) |
+| `pytest` | 650 passed, no network |
+| Branch coverage | 100% on every module (follow-up on 2026-12-14 covered the remaining error paths; it was 95% at audit time) |
 | `ruff check` / `ruff format --check` | pass |
 | `mypy --strict src` | pass (7 modules) |
 | `pip-audit` | no known vulnerabilities in dependencies |
@@ -78,8 +78,9 @@ stale documentation; all are fixed except the human-only gates.
 1. **The network guard is a guardrail, not a sandbox.** It patches socket
    functions at runtime; deliberately malicious code inside the process could
    restore them. The tool has no data to exfiltrate and makes no network calls.
-2. **Error-path coverage.** `cli.py` and `report.py` are at 93%; the uncovered
-   lines are mostly unreadable-file and malformed-input branches.
+2. **Error-path coverage.** `cli.py` and `report.py` were at 93% during the
+   audit; the uncovered unreadable-file and malformed-input branches were
+   tested on 2026-12-14 and all modules are now at 100%.
 3. **Pages deployment failed temporarily.** On 2026-12-13 the Pages deploy
    job sat in `deployment_queued` and then failed with "Deployment failed, try
    again later" (also on retry), while the build job and the live site (HTTP
