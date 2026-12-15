@@ -16,6 +16,7 @@ apply, and generates a checklist you can work through.
 - [Architecture](Architecture)
 - [Security](Security)
 - [Audit](Audit)
+- [Review packet](Review-Packet)
 - [FAQ](FAQ)
 
 ## Links
