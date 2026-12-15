@@ -129,3 +129,45 @@ When the three reviews are signed:
 4. Confirm the tag is on `main` and the release notes match the changelog.
 
 The full process is in `docs/release-process.md`.
+
+## Appendix: agent pre-review (not a sign-off)
+
+This is a mechanical and editorial first pass, done on 2026-12-15. It is **not**
+a human review and it records no decision. Use it to decide where to spend
+your reading time.
+
+**Verified mechanically**
+
+- 23 items across four roles, all with official HTTPS `europa.eu` sources.
+- Every `applies_when` role and scope is a valid enum value, and each item's
+  `role` matches its file.
+- No date appears in any `plain` or `action`, and every `verify_date` is false.
+- No banned verdict phrase appears in content, templates or translations.
+- Each translation has the same 23 IDs, source URLs and `applies_when` as
+  English, and translated templates carry a translated disclaimer.
+
+**Places worth a human's attention**
+
+1. **Source notes assert no article number.** Every `source_note` names a
+   topic, not an article. Check each topic against the official text; add an
+   article number only after finding it there.
+2. **`noncom-check-conditions-01` cites the EUR-Lex summary**, not the
+   regulation itself. Decide whether that is acceptable for an obligation item
+   or change it to the regulation URL.
+3. **Simplified legal definitions.** Read these with the official text:
+   CE marking and the declaration of conformity (`mfr-declaration-ce-01`,
+   `dist-verify-conformity-01`), the conformity assessment route
+   (`mfr-conformity-assessment-01`), and the own-branding importer rule
+   (`imp-own-branding-01`).
+4. **Non-commercial items only appear for `needs_more_information`.** Confirm
+   that this matches the rule that the tool never decides an exemption.
+5. **Cooperation items describe no submission mechanism.** They only say to
+   keep records and help authorities, which matches the template rules.
+
+**What this pass cannot check**
+
+- Whether an item's explanation is legally accurate.
+- Whether the official text actually places the duty where the note says.
+- Whether a translation preserves legal meaning.
+
+Those are exactly the judgments the sign-off records.
