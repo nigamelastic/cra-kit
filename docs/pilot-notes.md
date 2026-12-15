@@ -1,5 +1,8 @@
 # Pilot notes — template
 
+Facilitator steps, consent wording and what not to record are in
+[review-packet.md](review-packet.md) section 3.
+
 No pilot has been recorded yet. This file is a blank template for a future
 human-led pilot. Do not treat it as evidence of testing that has not happened.
 

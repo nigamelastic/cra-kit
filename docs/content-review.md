@@ -4,6 +4,7 @@ This is guidance, not legal advice. Verify with official sources and, if needed,
 
 This file is a template. It is **not signed**. A named human must review the
 obligation content and sign below before merge. Passing tests is not a sign-off.
+The step-by-step packet is in [review-packet.md](review-packet.md).
 
 ## Sign-off table
 
