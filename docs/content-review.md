@@ -10,7 +10,7 @@ The step-by-step packet is in [review-packet.md](review-packet.md).
 
 | Reviewer name | Date of review | Scope of review | Decision |
 | --- | --- | --- | --- |
-| _(unsigned)_ | _(unsigned)_ | _(unsigned)_ | _(unsigned)_ |
+| @nigamelastic | 2026-12-16 | English obligation content (`content/obligations/*.yaml`), templates, `content/sources.md` | approved after changes noted |
 
 **Decision options:** `approved after changes noted` or `changes requested`.
 Record the files reviewed in the "Scope of review" cell.
