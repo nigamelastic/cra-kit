@@ -6,8 +6,8 @@ Cette traduction attend une revue humaine. Elle n'est ni relue ni approuvée pou
 
 | Champ | Valeur |
 | --- | --- |
-| Nom du réviseur | @nigamelastic |
-| Date de la revue | 2026-12-16 |
+| Nom du réviseur | ____ (non renseigné) |
+| Date de la revue | ____ |
 | Décision de la revue | ____ (en attente) |
 | Notes du réviseur | ____ |
 

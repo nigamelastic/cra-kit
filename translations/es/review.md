@@ -14,8 +14,8 @@ Verifica los requisitos vigentes en el texto oficial. Si una traducción pudiera
 
 | Campo | Valor |
 | --- | --- |
-| Nombre de la persona revisora | @nigamelastic |
-| Fecha de la revisión | 2026-12-16 |
+| Nombre de la persona revisora | ____ |
+| Fecha de la revisión | ____ |
 | Decisión | ____ |
 | Notas | ____ |
 
