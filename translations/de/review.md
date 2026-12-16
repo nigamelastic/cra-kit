@@ -6,8 +6,8 @@ Diese Übersetzung ist noch nicht von einem Menschen geprüft. Füllen Sie die F
 
 Status: noch nicht geprüft, nicht unterzeichnet.
 
-- Name der prüfenden Person: ____ (noch nicht ausgefüllt)
-- Datum der Prüfung: ____ (noch nicht ausgefüllt)
+- Name der prüfenden Person: @nigamelastic
+- Datum der Prüfung: 2026-12-16
 - Entscheidung: ____ (noch offen)
 - Notizen: ____ (noch nicht ausgefüllt)
 
