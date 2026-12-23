@@ -41,6 +41,15 @@ All notable changes to this project are documented here. The format follows
 ### Security
 
 - No network access, no data collection; generated files use `0o600`.
+- Network guards block TCP, UDP sends and DNS lookups in tests and CLI commands.
+- Source URLs are validated as strict official EU HTTPS URLs across the
+  schema, runtime model, source ledger and generators.
+- Generated files and reports are written with owner-only permissions without
+  following symlink targets; unreadable local content fails with exit code 2.
+- HTML reports set a restrictive CSP and no-referrer policy and only link
+  official EU sources.
+- Workflows drop persisted git credentials, set timeouts and concurrency
+  cancellation; Dependabot groups CodeQL action steps and uses a 7-day cooldown.
 - Internal audits recorded in `docs/security-audit.md` and
   `docs/audit-2026-12-13.md`.
 

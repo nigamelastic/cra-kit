@@ -102,6 +102,21 @@ def test_relative_and_non_official_urls_are_rejected(bad_url: str) -> None:
 
 
 @pytest.mark.parametrize(
+    "bad_url",
+    [
+        "https://europa.eu/with space",
+        "https://europa.eu/<script>",
+        "https://europa.eu/one\ntwo",
+        "https://europa.eu/\ttab",
+    ],
+)
+def test_schema_rejects_whitespace_and_markup_in_source_urls(bad_url: str) -> None:
+    item = valid_item()
+    item["source_url"] = bad_url
+    assert schema_errors(item), f"schema must reject: {bad_url!r}"
+
+
+@pytest.mark.parametrize(
     "url",
     [
         "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng",

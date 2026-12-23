@@ -8,22 +8,26 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
 import socket
 from collections.abc import Iterator
-from contextlib import contextmanager, suppress
+from contextlib import contextmanager
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Annotated, NoReturn
 from unittest.mock import patch
-from urllib.parse import urlparse
 
 import typer
 import yaml
 from pydantic import ValidationError
 
-from cra_kit.constants import DISCLAIMER, check_language
-from cra_kit.generators import item_applies, load_items, write_bundle
+from cra_kit.constants import DISCLAIMER, check_language, is_official_url
+from cra_kit.generators import (
+    item_applies,
+    load_items,
+    write_bundle,
+    write_private_bytes,
+    write_private_text,
+)
 from cra_kit.models import Answers, ApplicabilityResult, ObligationItem
 from cra_kit.questionnaire import SOURCE_URLS, evaluate
 from cra_kit.report import ReportError, read_report, render_report
@@ -96,7 +100,7 @@ _STATUSES: tuple[str, ...] = (
     "not_applicable",
     "needs_review",
 )
-_URL_PATTERN = re.compile(r"https://[^\s<>|)]+")
+_URL_PATTERN = re.compile(r"https?://[^\s<>|)]+")
 _LANGUAGES: tuple[str, ...] = ("en", "es", "fr", "de")
 
 
@@ -126,8 +130,17 @@ def _no_network() -> Iterator[None]:
     with (
         patch.object(socket.socket, "connect", blocked),
         patch.object(socket.socket, "connect_ex", blocked),
+        patch.object(socket.socket, "sendto", blocked, create=True),
+        patch.object(socket.socket, "sendmsg", blocked, create=True),
+        patch.object(socket.socket, "send", blocked, create=True),
+        patch.object(socket.socket, "sendall", blocked, create=True),
         patch.object(socket, "create_connection", blocked),
         patch.object(socket, "getaddrinfo", blocked),
+        patch.object(socket, "gethostbyname", blocked),
+        patch.object(socket, "gethostbyname_ex", blocked),
+        patch.object(socket, "gethostbyaddr", blocked),
+        patch.object(socket, "getnameinfo", blocked),
+        patch.object(socket, "getfqdn", blocked),
     ):
         yield
 
@@ -248,16 +261,15 @@ def _result_json(result: ApplicabilityResult) -> str:
 
 def _is_official_url(value: str) -> bool:
     """True for HTTPS URLs on europa.eu, the only accepted obligation hosts."""
-    parsed = urlparse(value)
-    host = (parsed.hostname or "").lower()
-    return parsed.scheme == "https" and (
-        host == "europa.eu" or host.endswith(".europa.eu")
-    )
+    return is_official_url(value)
 
 
 def _load_obligations(directory: Path) -> list[dict[str, object]]:
     """Load items and refuse to work if any item breaks the content shape."""
-    items = load_items(directory)
+    try:
+        items = load_items(directory)
+    except (OSError, ValueError, yaml.YAMLError):
+        _exit_missing(f"We could not read the obligation items in {directory}")
     if not items:
         _exit_missing(f"No obligation items were found in {directory}")
     for item in items:
@@ -278,10 +290,12 @@ def _copy_templates(templates_dir: Path, out_dir: Path) -> None:
         source = templates_dir / name
         if not source.is_file():
             _exit_missing(f"The local template is missing: {source}")
+        try:
+            data = source.read_bytes()
+        except OSError:
+            _exit_missing(f"We could not read the template: {source}")
         destination = out_dir / name
-        shutil.copyfile(source, destination)
-        with suppress(OSError):
-            destination.chmod(0o600)
+        write_private_bytes(destination, data)
 
 
 @app.command()
@@ -409,8 +423,11 @@ def generate(
         items = _load_obligations(obligations_dir)
         resolved_templates = _require_dir(resolved_templates, "templates")
 
-        written = write_bundle(result, items, out_dir)
-        _copy_templates(resolved_templates, out_dir)
+        try:
+            written = write_bundle(result, items, out_dir)
+            _copy_templates(resolved_templates, out_dir)
+        except OSError:
+            _exit_missing(f"We could not write the output files in {out_dir}")
 
         matching = sum(1 for item in items if item_applies(item, result))
         if json_output:
@@ -514,8 +531,14 @@ def _collect_source_urls(content_dir: Path | None = None) -> list[str]:
         _exit_missing(f"The local source ledger is missing: {ledger}")
 
     urls: list[str] = []
-    for url in _URL_PATTERN.findall(ledger.read_text(encoding="utf-8")):
+    try:
+        ledger_text = ledger.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        _exit_missing(f"We could not read the source ledger: {ledger}")
+    for url in _URL_PATTERN.findall(ledger_text):
         clean_url = url.rstrip(".,;:")
+        if not _is_official_url(clean_url):
+            _exit_missing(f"A local source is not an official EU URL: {clean_url}")
         if clean_url not in urls:
             urls.append(clean_url)
 
@@ -639,11 +662,9 @@ def report(
             _exit_missing(str(error))
         try:
             destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_text(document, encoding="utf-8")
+            write_private_text(destination, document)
         except OSError:
             _exit_missing(f"We could not write the report: {destination}")
-        with suppress(OSError):
-            destination.chmod(0o600)
         typer.echo(f"Wrote {destination}")
 
 

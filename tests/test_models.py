@@ -110,6 +110,22 @@ def test_obligation_item_rejects_a_non_official_source() -> None:
         )
 
 
+@pytest.mark.parametrize(
+    "bad_url",
+    [
+        "https://europa.eu/with space",
+        "https://europa.eu/one\ntwo",
+        "https://europa.eu/trailing\n",
+        "https://europa.eu/\ttab",
+        "https://europa.eu/<script>",
+        "http://europa.eu/reg",
+    ],
+)
+def test_obligation_item_rejects_unsafe_source_urls(bad_url: str) -> None:
+    with pytest.raises(ValidationError):
+        ObligationItem.model_validate(valid_item() | {"source_url": bad_url})
+
+
 def test_obligation_item_rejects_duplicate_role() -> None:
     bad = valid_item() | {
         "applies_when": {

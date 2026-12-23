@@ -19,8 +19,16 @@ def no_network(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     def blocked(*_args: object, **_kwargs: object) -> None:
         raise RuntimeError("Network access is disabled in cra-kit tests")
 
-    monkeypatch.setattr(socket.socket, "connect", blocked)
-    monkeypatch.setattr(socket.socket, "connect_ex", blocked)
-    monkeypatch.setattr(socket, "create_connection", blocked)
-    monkeypatch.setattr(socket, "getaddrinfo", blocked)
+    for name in ("connect", "connect_ex", "sendto", "sendmsg", "sendall", "send"):
+        monkeypatch.setattr(socket.socket, name, blocked, raising=False)
+    for name in (
+        "create_connection",
+        "getaddrinfo",
+        "gethostbyname",
+        "gethostbyname_ex",
+        "gethostbyaddr",
+        "getnameinfo",
+        "getfqdn",
+    ):
+        monkeypatch.setattr(socket, name, blocked, raising=False)
     yield
