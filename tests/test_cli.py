@@ -258,6 +258,61 @@ def test_generate_missing_template_exits_two(
     _assert_clean(result.output)
 
 
+def test_generate_unreadable_template_exits_two(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    templates = tmp_path / "templates"
+    templates.mkdir()
+    for name in _TEMPLATES:
+        (templates / name).write_text(DISCLAIMER + "\n", encoding="utf-8")
+    original = Path.read_bytes
+
+    def failing(path: Path, *args: object, **kwargs: object) -> bytes:
+        if path.name == "evidence-log.md":
+            raise PermissionError("denied")
+        return original(path, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(Path, "read_bytes", failing)
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+    result = CliRunner().invoke(
+        app,
+        [
+            "generate",
+            "--answers",
+            str(answers_path),
+            "--out",
+            str(tmp_path / "out"),
+            "--templates",
+            str(templates),
+        ],
+    )
+    assert result.exit_code == 2
+    assert "could not read the template" in result.output
+
+
+def test_generate_write_failure_exits_two(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+
+    def blocked(*_args: object, **_kwargs: object) -> list[Path]:
+        raise OSError("denied")
+
+    monkeypatch.setattr(cli, "write_bundle", blocked)
+    result = CliRunner().invoke(
+        app,
+        [
+            "generate",
+            "--answers",
+            str(answers_path),
+            "--out",
+            str(tmp_path / "out"),
+        ],
+    )
+    assert result.exit_code == 2
+    assert "could not write" in result.output
+
+
 def test_sources_missing_ledger_exits_two(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -298,6 +353,37 @@ def test_network_attempt_exits_three(
     result = CliRunner().invoke(app, ["assess", "--answers", str(answers_path)])
     assert result.exit_code == 3
     assert "locally" in result.output
+    _assert_clean(result.output)
+
+
+def test_udp_send_attempt_exits_three(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+
+    def try_udp(_path: Path) -> object:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as connection:
+            connection.sendto(b"data", ("127.0.0.1", 9))
+        return {}
+
+    monkeypatch.setattr(cli, "_load_answers", try_udp)
+    result = CliRunner().invoke(app, ["assess", "--answers", str(answers_path)])
+    assert result.exit_code == 3
+    _assert_clean(result.output)
+
+
+def test_dns_lookup_attempt_exits_three(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    answers_path = _write_answers(tmp_path / "answers.yaml")
+
+    def try_dns(_path: Path) -> object:
+        socket.getaddrinfo("example.invalid", 443)
+        return {}
+
+    monkeypatch.setattr(cli, "_load_answers", try_dns)
+    result = CliRunner().invoke(app, ["assess", "--answers", str(answers_path)])
+    assert result.exit_code == 3
     _assert_clean(result.output)
 
 
@@ -427,6 +513,13 @@ def test_load_obligations_rejects_invalid_applies_when(
         cli._load_obligations(tmp_path)
     assert caught.value.exit_code == 2
     assert "applies_when" in capsys.readouterr().err
+
+
+def test_load_obligations_bad_yaml_exits_two(tmp_path: Path) -> None:
+    (tmp_path / "bad.yaml").write_text("[\n", encoding="utf-8")
+    with pytest.raises(typer.Exit) as caught:
+        cli._load_obligations(tmp_path)
+    assert caught.value.exit_code == 2
 
 
 def test_assess_json_output(tmp_path: Path) -> None:
@@ -803,6 +896,29 @@ def test_sources_rejects_banned_language(
     monkeypatch.setattr(cli, "check_language", lambda _text: ["banned"])
     result = CliRunner().invoke(app, ["sources"])
     assert result.exit_code == 2
+
+
+@pytest.mark.parametrize(
+    "bad_url",
+    [
+        "https://example.com/not-official",
+        "http://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng",
+    ],
+)
+def test_sources_rejects_non_official_ledger_urls(tmp_path: Path, bad_url: str) -> None:
+    content = _write_content(tmp_path / "content")
+    (content / "sources.md").write_text(f"{bad_url}\n", encoding="utf-8")
+    result = CliRunner().invoke(app, ["sources", "--content", str(content)])
+    assert result.exit_code == 2
+    _assert_clean(result.output)
+
+
+def test_sources_unreadable_ledger_exits_two(tmp_path: Path) -> None:
+    content = _write_content(tmp_path / "content")
+    (content / "sources.md").write_bytes(b"\xff\xfe\x00")
+    result = CliRunner().invoke(app, ["sources", "--content", str(content)])
+    assert result.exit_code == 2
+    _assert_clean(result.output)
 
 
 def test_check_unreadable_document_exits_two(tmp_path: Path) -> None:

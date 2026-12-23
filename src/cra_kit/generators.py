@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import os
 from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
@@ -16,7 +17,7 @@ from typing import cast
 
 import yaml
 
-from cra_kit.constants import DISCLAIMER, check_language
+from cra_kit.constants import DISCLAIMER, check_language, is_official_url
 from cra_kit.models import ApplicabilityResult
 
 VERIFY_NOTE = "Verify current status in the official text."
@@ -44,6 +45,13 @@ def _clean(text: str) -> str:
     if found:
         raise ValueError(f"Banned language in generated output: {', '.join(found)}")
     return text
+
+
+def _official_source(url: str) -> str:
+    """Refuse to render a non-official source link, even from custom content."""
+    if url and not is_official_url(url):
+        raise ValueError(f"Non-official source URL in generated output: {url}")
+    return url
 
 
 def load_items(directory: str | Path) -> list[dict[str, object]]:
@@ -107,6 +115,7 @@ def generate_checklist(
         "",
     ]
     for number, item in enumerate(_matching_items(result, items), start=1):
+        source_url = _official_source(_string_field(item, "source_url"))
         lines.extend(
             [
                 f"## {number}. {_string_field(item, 'title')}",
@@ -115,7 +124,7 @@ def generate_checklist(
                 "",
                 f"- [ ] {_string_field(item, 'action')}",
                 "",
-                f"Source: {_string_field(item, 'source_url')}",
+                f"Source: {source_url}",
             ]
         )
         note = _string_field(item, "source_note")
@@ -164,6 +173,7 @@ def _render_sources(items: Iterable[Mapping[str, object]]) -> str:
         url = _string_field(item, "source_url")
         if not url or url in seen:
             continue
+        _official_source(url)
         seen[url] = None
         lines.append(f"- {url}")
         title = _string_field(item, "title")
@@ -177,12 +187,24 @@ def _render_sources(items: Iterable[Mapping[str, object]]) -> str:
     return _clean("\n".join(lines).rstrip() + "\n")
 
 
-def _write_private(path: Path, text: str) -> None:
-    """Write a local file with owner-only permissions where supported."""
-    with path.open("w", encoding="utf-8") as stream:
-        stream.write(text)
+def write_private_bytes(path: Path, data: bytes) -> None:
+    """Write bytes with owner-only permissions and refuse symlink targets."""
+    if path.is_symlink():
+        raise OSError(f"refusing to write through a symlink: {path}")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    flags |= getattr(os, "O_NOFOLLOW", 0)
+    descriptor = os.open(path, flags, 0o600)
+    with contextlib.suppress(OSError, AttributeError):
+        os.fchmod(descriptor, 0o600)
+    with os.fdopen(descriptor, "wb") as stream:
+        stream.write(data)
     with contextlib.suppress(OSError):
         path.chmod(0o600)
+
+
+def write_private_text(path: Path, text: str) -> None:
+    """Write UTF-8 text with owner-only permissions and no symlink following."""
+    write_private_bytes(path, text.encode("utf-8"))
 
 
 def write_bundle(
@@ -199,10 +221,12 @@ def write_bundle(
     status_path = directory / _FILE_MODES[1]
     sources_path = directory / _FILE_MODES[2]
 
-    _write_private(checklist_path, generate_checklist(result, materialized))
+    write_private_text(checklist_path, generate_checklist(result, materialized))
     status_text = json.dumps(
         generate_status(result, materialized), indent=2, ensure_ascii=False
     )
-    _write_private(status_path, status_text + "\n")
-    _write_private(sources_path, _render_sources(_matching_items(result, materialized)))
+    write_private_text(status_path, status_text + "\n")
+    write_private_text(
+        sources_path, _render_sources(_matching_items(result, materialized))
+    )
     return [checklist_path, status_path, sources_path]

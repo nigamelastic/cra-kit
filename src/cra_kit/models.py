@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from cra_kit.constants import is_official_url
 
 
 class Scope(StrEnum):
@@ -117,9 +119,6 @@ class AppliesWhen(BaseModel):
 
 
 # Mirrors content/items.schema.json. Keep the two in sync.
-_OFFICIAL_SOURCE_PATTERN = r"^https://([a-z0-9-]+\.)*europa\.eu(/|$)"
-
-
 class ObligationItem(BaseModel):
     """One obligation item, validated against the documented content shape."""
 
@@ -129,9 +128,16 @@ class ObligationItem(BaseModel):
     title: str = Field(min_length=1)
     plain: str = Field(min_length=1)
     action: str = Field(min_length=1)
-    source_url: str = Field(pattern=_OFFICIAL_SOURCE_PATTERN)
+    source_url: str
     role: ContentRole | None = None
     source_note: str | None = None
     verify_date: bool | None = None
     priority: str | None = Field(default=None, min_length=1)
     applies_when: AppliesWhen
+
+    @field_validator("source_url")
+    @classmethod
+    def _source_url_is_official(cls, value: str) -> str:
+        if not is_official_url(value):
+            raise ValueError("source_url must be an official HTTPS europa.eu URL")
+        return value

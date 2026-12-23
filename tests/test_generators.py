@@ -248,6 +248,13 @@ def test_checklist_refuses_banned_language_from_content() -> None:
         generate_checklist(_result(), [item])
 
 
+def test_checklist_refuses_non_official_source_links() -> None:
+    item = _item("bad-source", "Bad source")
+    item["source_url"] = "https://example.com/not-official"
+    with pytest.raises(ValueError, match="Non-official source"):
+        generate_checklist(_result(), [item])
+
+
 # --- generate_status ------------------------------------------------------
 
 
@@ -374,3 +381,20 @@ def test_write_bundle_survives_unsupported_chmod(
     monkeypatch.setattr(Path, "chmod", blocked_chmod)
     paths = write_bundle(_result(), sample_items, tmp_path / "no-chmod")
     assert all(path.is_file() for path in paths)
+
+
+def test_write_bundle_refuses_symlink_targets(
+    tmp_path: Path, sample_items: list[dict[str, object]]
+) -> None:
+    out_dir = tmp_path / "symlink-out"
+    out_dir.mkdir()
+    victim = tmp_path / "victim.txt"
+    victim.write_text("keep", encoding="utf-8")
+    link = out_dir / "checklist.md"
+    try:
+        link.symlink_to(victim)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks are not supported on this platform")
+    with pytest.raises(OSError, match="symlink"):
+        write_bundle(_result(), sample_items, out_dir)
+    assert victim.read_text(encoding="utf-8") == "keep"

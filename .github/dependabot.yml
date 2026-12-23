@@ -5,10 +5,20 @@ updates:
     target-branch: "main"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
   - package-ecosystem: "github-actions"
     directory: "/"
     target-branch: "main"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
+    # CodeQL fails when init, autobuild and analyze are not the same version,
+    # so Dependabot must update all three action steps in one pull request.
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"

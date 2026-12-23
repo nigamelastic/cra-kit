@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from cra_kit.constants import DISCLAIMER, check_language
+from cra_kit.constants import DISCLAIMER, check_language, is_official_url
 
 _STATUSES: tuple[str, ...] = (
     "todo",
@@ -216,12 +216,16 @@ def _escape(value: str) -> str:
 
 
 def _source_link(url: str) -> str:
-    """Render a source as a link only when it is an HTTPS URL."""
-    if not url.startswith("https://"):
+    """Render a source as a link only when it is an official EU HTTPS URL."""
+    if not is_official_url(url):
         return _escape(url)
     escaped = _escape(url)
     return f'<a href="{escaped}" rel="noopener noreferrer">{escaped}</a>'
 
+
+_CSP = (
+    "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+)
 
 _STYLE = """
 :root {
@@ -350,10 +354,11 @@ def _render_item(item: ReportItem) -> str:
         evidence = (
             f'<p class="meta">Evidence: <code>{_escape(item.evidence_path)}</code></p>'
         )
+    status = item.status if item.status in _STATUSES else _UNKNOWN
     return f"""      <article class="item">
         <header>
           <h2>{_escape(item.title)}</h2>
-          <span class="pill {item.status}">{_escape(item.status)}</span>
+          <span class="pill {status}">{_escape(status)}</span>
         </header>
         <p class="id">{_escape(item.identifier)}</p>
         <p>{_escape(item.plain)}</p>
@@ -381,6 +386,11 @@ def render_report(report: Report) -> str:
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="{_CSP}"
+    />
+    <meta name="referrer" content="no-referrer" />
     <title>cra-kit scope report</title>
     <style>{_STYLE}</style>
   </head>

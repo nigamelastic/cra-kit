@@ -67,7 +67,9 @@ def test_read_report_joins_checklist_and_status(tmp_path: Path) -> None:
     ]
 
 
-def test_render_report_escapes_text_and_links_only_https(tmp_path: Path) -> None:
+def test_render_report_escapes_text_and_links_only_official_https(
+    tmp_path: Path,
+) -> None:
     page = render_report(read_report(_write_folder(tmp_path)))
     assert DISCLAIMER in page
     assert "Second &lt;item&gt;" in page
@@ -78,6 +80,33 @@ def test_render_report_escapes_text_and_links_only_https(tmp_path: Path) -> None
     assert "http://example.invalid/not-https" in page
     assert "Plain one." in page
     assert "Use at your own risk." in page
+    assert "Content-Security-Policy" in page
+    assert "default-src 'none'" in page
+    assert 'name="referrer" content="no-referrer"' in page
+
+
+def test_render_report_sanitizes_direct_item_status_and_links() -> None:
+    report = Report(
+        generated_at="2026-01-01T00:00:00Z",
+        scope="likely_in_scope",
+        role="manufacturer",
+        items=[
+            ReportItem(
+                identifier="a-01",
+                title="Unsafe item",
+                plain="Plain.",
+                action="Act.",
+                source_url="https://example.invalid/not-official",
+                status='done" onmouseover="alert(1)',
+                evidence_path=None,
+            )
+        ],
+    )
+    page = render_report(report)
+    assert '<a href="https://example.invalid' not in page
+    assert "https://example.invalid/not-official" in page
+    assert 'class="pill unknown"' in page
+    assert "onmouseover" not in page
 
 
 @pytest.mark.parametrize("missing", ["checklist.md", "status.json"])

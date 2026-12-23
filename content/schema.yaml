@@ -38,7 +38,7 @@ properties:
   source_url:
     type: string
     format: uri
-    pattern: ^https://([a-z0-9-]+\.)*europa\.eu(/|$)
+    pattern: ^https://([a-z0-9-]+\.)*europa\.eu(?:/[^\s<>]*)?$
     description: HTTPS URL on an official EU host (EUR-Lex or another europa.eu subdomain).
   role:
     $ref: '#/$defs/role'
